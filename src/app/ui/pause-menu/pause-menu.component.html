@@ -1,0 +1,20 @@
+@if (game.pauseOpen()) {
+  <div class="scrim" (click)="game.closePause()">
+    <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="pause-title"
+             (click)="$event.stopPropagation()">
+      <div class="stripe"></div>
+      <h2 id="pause-title">Journey paused</h2>
+      <p class="sub">{{ game.progress().done }} of {{ game.progress().total }} churches visited</p>
+
+      <div class="list">
+        <button class="primary" type="button" (click)="game.closePause()">Resume</button>
+        <button class="secondary" type="button" (click)="game.returnToStart()">
+          Return to start
+          <small>{{ startLabel }}</small>
+        </button>
+        <button class="secondary" type="button" (click)="game.goToMenu()">Main menu</button>
+        <button class="danger" type="button" (click)="game.resetProgress()">Reset progress</button>
+      </div>
+    </section>
+  </div>
+}

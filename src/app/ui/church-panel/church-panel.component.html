@@ -1,0 +1,83 @@
+@if (church(); as c) {
+  <div class="scrim" (click)="game.closeChurchPanel()">
+    <section class="sheet" role="dialog" aria-modal="true" [attr.aria-label]="c.name"
+             (click)="$event.stopPropagation()">
+
+      <div class="side">
+      <!-- Header -->
+      <header class="hero">
+        <div class="stripe"></div>
+        <svg class="hero-art" viewBox="-60 -70 120 84" aria-hidden="true">
+          <rect x="-24" y="-30" width="48" height="30" rx="2" class="w" />
+          <rect x="-34" y="-44" width="12" height="44" rx="1.5" class="w" />
+          <rect x="22" y="-44" width="12" height="44" rx="1.5" class="w" />
+          <path d="M-35 -44 L-28 -53 L-21 -44 Z M21 -44 L28 -53 L35 -44 Z" class="m" />
+          <path d="M-14 -30 A14 14 0 0 1 14 -30 Z" class="g" />
+          <path d="M-6 0 V-12 A6 6 0 0 1 6 -12 V0 Z" class="m" />
+          <g transform="translate(0 -56)" class="m">
+            <rect x="-1.6" y="-7" width="3.2" height="14" rx="1" /><rect x="-7" y="-1.6" width="14" height="3.2" rx="1" />
+            <circle cy="-7" r="2" /><circle cy="7" r="2" /><circle cx="-7" r="2" /><circle cx="7" r="2" />
+          </g>
+        </svg>
+        <button #closeBtn class="close" type="button" aria-label="Close" (click)="game.closeChurchPanel()">
+          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </button>
+      </header>
+
+      <div class="title">
+        @if (c.isDemo) { <span class="demo">Demo content</span> }
+        <h2>{{ c.name }}</h2>
+        <p class="where">{{ c.city }} · {{ c.region }}</p>
+      </div>
+      </div>
+
+      <div class="main">
+      <!-- Tabs -->
+      @if (tabs().length > 1) {
+        <nav class="tabs" role="tablist">
+          @for (t of tabs(); track t.id) {
+            <button type="button" role="tab" [attr.aria-selected]="tab() === t.id" (click)="tab.set(t.id)">
+              {{ t.label }}
+            </button>
+          }
+        </nav>
+      }
+
+      <!-- Body -->
+      <div class="body">
+        @switch (tab()) {
+          @case ('about') {
+            <p class="summary">{{ c.content.about.summary }}</p>
+            @for (p of c.content.about.paragraphs; track $index) { <p>{{ p }}</p> }
+            <dl class="facts">
+              @for (f of c.content.about.facts; track f.label) {
+                <div><dt>{{ f.label }}</dt><dd>{{ f.value }}</dd></div>
+              }
+            </dl>
+          }
+          @case ('game') {
+            <div class="soon">
+              <span class="soon-icon" aria-hidden="true">🎮</span>
+              <h3>{{ c.content.game?.title }}</h3>
+              <p>{{ c.content.game?.description }}</p>
+              <span class="badge">Coming soon</span>
+            </div>
+          }
+          @case ('video') {
+            <div class="soon">
+              <span class="soon-icon" aria-hidden="true">🎬</span>
+              <h3>{{ c.content.video?.title }}</h3>
+              <p>A short video about this church will play here.</p>
+              <span class="badge">Coming soon</span>
+            </div>
+          }
+        }
+      </div>
+
+      <footer class="foot">
+        <button class="primary" type="button" (click)="game.closeChurchPanel()">Continue journey</button>
+      </footer>
+      </div>
+    </section>
+  </div>
+}

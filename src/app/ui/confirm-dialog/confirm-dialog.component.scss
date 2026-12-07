@@ -1,0 +1,38 @@
+@use '../../../theme' as *;
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(30, 18, 12, 0.5);
+  animation: fade 160ms ease-out;
+}
+
+.box {
+  width: min(100%, 360px);
+  padding: 24px 20px 18px;
+  border-radius: 22px;
+  background: $ivory;
+  box-shadow: $shadow-lg;
+  text-align: center;
+  animation: pop 220ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+h2 { font-size: 20px; color: $ink; font-weight: 800; }
+p { margin-top: 8px; color: $ink-soft; line-height: 1.5; font-size: 15px; }
+
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+.cancel { @include secondary-btn; }
+.ok {
+  @include primary-btn;
+  min-height: 48px;
+  padding: 0 12px;
+  font-size: 15px;
+  &.danger { background: $danger; border-color: $danger; box-shadow: 0 6px 18px rgba($danger, 0.3); }
+}
+
+@keyframes fade { from { opacity: 0; } }
+@keyframes pop { from { transform: scale(0.94); opacity: 0; } }

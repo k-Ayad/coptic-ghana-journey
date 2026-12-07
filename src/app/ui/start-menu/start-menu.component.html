@@ -1,0 +1,38 @@
+<div class="menu">
+  <div class="card">
+    <div class="stripe"></div>
+    <svg class="cross" viewBox="-10 -10 20 20" aria-hidden="true">
+      <rect x="-1.8" y="-8" width="3.6" height="16" rx="1" /><rect x="-8" y="-1.8" width="16" height="3.6" rx="1" />
+      <circle cy="-8" r="2.2" /><circle cy="8" r="2.2" /><circle cx="-8" r="2.2" /><circle cx="8" r="2.2" />
+    </svg>
+    <p class="eyebrow">The Coptic Orthodox Church in Ghana</p>
+    <h1>Ghana Journey</h1>
+    <p class="lead">
+      Walk across Ghana and visit our {{ game.progress().total === 1 ? 'church' : game.progress().total + ' churches' }} —
+      discover their stories, play and watch.
+    </p>
+
+    @if (save.hasProgress()) {
+      <p class="progress">
+        {{ game.progress().done }} of {{ game.progress().total }} churches visited
+      </p>
+    }
+
+    <div class="buttons">
+      <button class="primary" type="button" (click)="game.startJourney()">
+        {{ save.hasProgress() ? 'Continue journey' : 'Start journey' }}
+      </button>
+      @if (save.hasProgress()) {
+        <button class="secondary" type="button" (click)="game.newJourney()">Reset &amp; start over</button>
+      }
+    </div>
+
+    <p class="controls">
+      @if (input.isTouch()) {
+        Drag anywhere on the map to walk
+      } @else {
+        <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / arrows to walk · <kbd>E</kbd> to visit · <kbd>Esc</kbd> menu
+      }
+    </p>
+  </div>
+</div>

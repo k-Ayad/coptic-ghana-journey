@@ -1,0 +1,90 @@
+@use '../../../theme' as *;
+
+.menu {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding:
+    max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  background: radial-gradient(ellipse at center, rgba(30, 18, 12, 0.15), rgba(30, 18, 12, 0.55));
+  overflow-y: auto;
+  animation: fade 400ms ease-out;
+}
+
+.card {
+  position: relative;
+  width: min(100%, 420px);
+  padding: 34px 26px 22px;
+  border-radius: 28px;
+  background: rgba($ivory, 0.97);
+  box-shadow: $shadow-lg;
+  text-align: center;
+  overflow: hidden;
+  animation: pop 420ms cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+
+.stripe { position: absolute; inset: 0 0 auto; height: 6px; background: $ghana-stripe; }
+
+.cross { width: 46px; height: 46px; fill: $maroon; margin-bottom: 8px; }
+
+.eyebrow {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: $ink-soft;
+}
+
+h1 {
+  margin: 6px 0 10px;
+  font-family: $font-display;
+  font-weight: 700;
+  font-size: clamp(30px, 9vw, 40px);
+  line-height: 1.05;
+  color: $maroon;
+}
+
+.lead { color: $ink; font-size: 15.5px; line-height: 1.5; }
+
+.progress {
+  margin-top: 14px;
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba($green, 0.12);
+  color: $green;
+  font-weight: 800;
+  font-size: 14px;
+}
+
+.buttons { display: grid; gap: 10px; margin-top: 22px; }
+.primary { @include primary-btn; }
+.secondary { @include secondary-btn; }
+
+.controls { margin-top: 18px; font-size: 13px; color: $ink-soft; font-weight: 700; line-height: 1.9; }
+kbd {
+  display: inline-block;
+  min-width: 22px;
+  padding: 0 6px;
+  margin: 0 1px;
+  border-radius: 6px;
+  background: #fff;
+  border: 1px solid rgba($ink, 0.2);
+  border-bottom-width: 2px;
+  font: 800 11px/1.7 inherit;
+  color: $ink;
+}
+
+// Landscape phones: compact layout
+@media (max-height: 480px) {
+  .card { padding: 18px 22px 14px; }
+  .cross, .controls { display: none; }
+  h1 { margin: 2px 0 6px; font-size: 28px; }
+  .buttons { margin-top: 14px; grid-auto-flow: column; }
+}
+
+@keyframes fade { from { opacity: 0; } }
+@keyframes pop { from { transform: translateY(24px) scale(0.97); opacity: 0; } }

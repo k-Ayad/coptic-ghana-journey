@@ -1,0 +1,40 @@
+<svg:g class="scaled">
+  <!-- Visit radius hint, shown when the player is close -->
+  <svg:ellipse class="near-ring" cx="0" cy="0" rx="40" ry="14" />
+  <svg:ellipse class="shadow" cx="0" cy="1" rx="26" ry="6" />
+
+  <!-- Church building -->
+  <svg:g class="building">
+    <svg:rect class="wall" x="-20" y="-30" width="40" height="30" rx="2" />
+    <svg:rect class="tower" x="-26" y="-40" width="10" height="40" rx="1.5" />
+    <svg:rect class="tower" x="16" y="-40" width="10" height="40" rx="1.5" />
+    <svg:path class="tower-roof" d="M-27 -40 L-21 -48 L-15 -40 Z M15 -40 L21 -48 L27 -40 Z" />
+    <svg:path class="dome" d="M-12 -30 A12 12 0 0 1 12 -30 Z" />
+    <svg:path class="door" d="M-5 0 V-11 A5 5 0 0 1 5 -11 V0 Z" />
+    <svg:circle class="window" cx="0" cy="-21" r="3" />
+
+    <!-- Coptic cross on the dome -->
+    <svg:g class="cross" transform="translate(0 -50)">
+      <svg:rect x="-1.4" y="-6.5" width="2.8" height="13" rx="0.8" />
+      <svg:rect x="-6.5" y="-1.4" width="13" height="2.8" rx="0.8" />
+      <svg:circle cx="0" cy="-6.5" r="1.8" />
+      <svg:circle cx="0" cy="6.5" r="1.8" />
+      <svg:circle cx="-6.5" cy="0" r="1.8" />
+      <svg:circle cx="6.5" cy="0" r="1.8" />
+    </svg:g>
+  </svg:g>
+
+  <!-- Visited badge -->
+  @if (visited()) {
+    <svg:g class="badge" transform="translate(24 -46)">
+      <svg:circle r="9" />
+      <svg:path d="M-4 0.5 L-1.2 3.2 L4.2 -2.6" />
+    </svg:g>
+  }
+
+  <!-- Name label -->
+  <svg:g class="label" transform="translate(0 16)">
+    <svg:rect [attr.x]="-labelWidth() / 2" y="-1" [attr.width]="labelWidth()" height="22" rx="11" />
+    <svg:text x="0" y="14.5" text-anchor="middle">{{ church().shortName }}</svg:text>
+  </svg:g>
+</svg:g>

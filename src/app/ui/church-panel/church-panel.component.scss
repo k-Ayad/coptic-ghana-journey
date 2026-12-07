@@ -1,0 +1,155 @@
+@use '../../../theme' as *;
+
+.scrim { @include sheet; }
+
+.hero {
+  position: relative;
+  flex: none;
+  height: 132px;
+  background:
+    radial-gradient(circle at 50% 120%, rgba($gold, 0.55), transparent 60%),
+    linear-gradient(160deg, #8a2636, $maroon 60%, #4a121c);
+  display: grid;
+  place-items: end center;
+}
+.stripe { position: absolute; inset: 0 0 auto; height: 5px; background: $ghana-stripe; }
+.hero-art {
+  width: 150px;
+  margin-bottom: -2px;
+  .w { fill: $ivory; stroke: #3d0f17; stroke-width: 1.5; }
+  .m { fill: #3d0f17; }
+  .g { fill: $gold; stroke: #3d0f17; stroke-width: 1.5; }
+}
+.close {
+  @include tap;
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  display: grid;
+  place-items: center;
+  svg { width: 20px; height: 20px; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; }
+}
+
+.title {
+  flex: none;
+  padding: 18px 22px 6px;
+  text-align: center;
+  h2 { font-family: $font-display; font-size: clamp(19px, 5vw, 24px); color: $maroon; line-height: 1.2; }
+  .where { margin-top: 4px; color: $ink-soft; font-weight: 700; font-size: 14px; }
+}
+.demo {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #fff3cd;
+  color: #7a5a00;
+  border: 1px solid #f0d98a;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.tabs {
+  flex: none;
+  display: flex;
+  gap: 6px;
+  margin: 10px 18px 0;
+  padding: 4px;
+  border-radius: 14px;
+  background: rgba($maroon, 0.07);
+  button {
+    @include tap;
+    flex: 1;
+    min-height: 40px;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 14px;
+    color: $ink-soft;
+    &[aria-selected='true'] { background: #fff; color: $maroon; box-shadow: $shadow-sm; }
+  }
+}
+
+.body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 16px 22px 8px;
+  color: $ink;
+  font-size: 15.5px;
+  line-height: 1.6;
+  p + p { margin-top: 10px; }
+  .summary { font-weight: 700; color: $maroon; }
+}
+
+.facts {
+  margin-top: 16px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid rgba($maroon, 0.1);
+  overflow: hidden;
+  div { display: flex; justify-content: space-between; gap: 16px; padding: 11px 14px; }
+  div + div { border-top: 1px solid rgba($maroon, 0.08); }
+  dt { color: $ink-soft; font-weight: 700; font-size: 14px; }
+  dd { text-align: right; font-weight: 800; font-size: 14px; }
+}
+
+.soon {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 26px 10px;
+  text-align: center;
+  .soon-icon { font-size: 40px; }
+  h3 { color: $maroon; font-size: 18px; }
+  p { color: $ink-soft; }
+  .badge {
+    margin-top: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba($gold, 0.2);
+    color: #7a5a00;
+    font-weight: 800;
+    font-size: 12px;
+  }
+}
+
+.foot {
+  flex: none;
+  padding: 12px 18px 16px;
+  border-top: 1px solid rgba($maroon, 0.08);
+  .primary { @include primary-btn; width: 100%; }
+}
+
+.side { flex: none; }
+.main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+
+// Landscape phones: two columns — church identity left, content right.
+@media (orientation: landscape) and (max-height: 500px) {
+  .scrim .sheet { flex-direction: row; max-width: 860px; height: 100%; }
+  .side {
+    width: 38%;
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(160deg, #8a2636, $maroon 60%, #4a121c);
+  }
+  .hero { flex: 1; height: auto; background: radial-gradient(circle at 50% 110%, rgba($gold, 0.55), transparent 65%); }
+  .hero-art { width: 120px; }
+  .title {
+    padding: 6px 16px 18px;
+    h2 { color: $ivory; font-size: 18px; }
+    .where { color: rgba($ivory, 0.8); }
+  }
+  .close { left: 12px; right: auto; }
+  .tabs { margin-top: 12px; }
+  .body { padding-top: 12px; }
+  .foot { padding: 8px 14px 10px; }
+}

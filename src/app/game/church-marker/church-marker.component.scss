@@ -1,0 +1,59 @@
+$maroon: #6b1d2a;
+$gold: #c9a227;
+$ivory: #fbf6ea;
+
+:host { pointer-events: none; }
+
+.scaled {
+  transform: scale(var(--ms, 1));
+}
+
+.shadow { fill: rgba(30, 20, 10, 0.25); }
+
+.wall, .tower { fill: $ivory; stroke: $maroon; stroke-width: 2; }
+.tower-roof { fill: $maroon; }
+.dome { fill: $gold; stroke: $maroon; stroke-width: 2; stroke-linejoin: round; }
+.door { fill: $maroon; }
+.window { fill: $gold; stroke: $maroon; stroke-width: 1.5; }
+.cross rect, .cross circle { fill: $maroon; }
+
+.label rect {
+  fill: rgba(255, 252, 244, 0.95);
+  stroke: rgba($maroon, 0.35);
+  stroke-width: 1;
+}
+.label text {
+  font: 700 13px 'Nunito Variable', system-ui, sans-serif;
+  fill: $maroon;
+}
+
+.badge circle { fill: #2f8f4e; stroke: #fff; stroke-width: 2; }
+.badge path { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+.near-ring {
+  fill: rgba(201, 162, 39, 0.18);
+  stroke: $gold;
+  stroke-width: 2.5;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 200ms;
+}
+:host(.is-near) .near-ring {
+  opacity: 1;
+  animation: pulse 1.4s ease-in-out infinite;
+}
+:host(.is-near) .building { animation: hop 1.4s ease-in-out infinite; }
+
+@keyframes pulse {
+  0%, 100% { transform: scale(0.9); }
+  50% { transform: scale(1.12); }
+}
+@keyframes hop {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .near-ring, .building { animation: none !important; }
+}

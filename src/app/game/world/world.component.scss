@@ -1,0 +1,90 @@
+:host {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #5aa3c6;
+}
+
+.world {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.scaled { transform: scale(var(--ms, 1)); }
+.label-scaled { transform: scale(var(--ls, 1)); }
+
+.sea { fill: #5aa3c6; }
+
+.shallows path {
+  fill: #9fd3e3;
+  stroke: #9fd3e3;
+  stroke-width: 100;
+  stroke-linejoin: round;
+}
+
+.neighbour {
+  fill: #e8e1cc;
+  stroke: #c3b796;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.ghana { fill: url(#land-gradient); }
+
+.border {
+  fill: none;
+  stroke: #6b1d2a;
+  stroke-width: 6;
+  stroke-linejoin: round;
+  stroke-dasharray: 18 10;
+  opacity: 0.75;
+}
+
+.river {
+  fill: none;
+  stroke: #4f9cc4;
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.9;
+}
+
+.lake {
+  fill: #5aa3c6;
+  stroke: #9fd3e3;
+  stroke-width: 10;
+  stroke-linejoin: round;
+}
+
+// ---- Labels -----------------------------------------------------------------
+.map-label text {
+  font: 800 13px 'Nunito Variable', system-ui, sans-serif;
+  letter-spacing: 0.25em;
+  fill: rgba(80, 66, 40, 0.55);
+}
+.map-label.water text {
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  fill: rgba(255, 255, 255, 0.85);
+}
+
+.city {
+  circle { fill: #fff; stroke: #4a3b26; stroke-width: 2; }
+  text {
+    font: 700 12.5px 'Nunito Variable', system-ui, sans-serif;
+    fill: #3b2f1f;
+    paint-order: stroke;
+    stroke: rgba(255, 255, 255, 0.85);
+    stroke-width: 3.5px;
+    stroke-linejoin: round;
+  }
+  &.capital circle { fill: #6b1d2a; stroke: #fff; }
+  &.capital text { font-size: 14px; font-weight: 800; }
+}
+
+// Zoomed out: hide scenery and minor cities.
+.is-far .decor,
+.is-far .city:not(.major) { display: none; }
+.is-far .map-label.country text { font-size: 11px; }

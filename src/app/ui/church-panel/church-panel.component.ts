@@ -1,0 +1,46 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  computed,
+  effect,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { GameService } from '../../core/services/game.service';
+
+type Tab = 'about' | 'game' | 'video';
+
+/** What the player sees when visiting a church. Tabs appear only if the church has that content. */
+@Component({
+  selector: 'app-church-panel',
+  templateUrl: './church-panel.component.html',
+  styleUrl: './church-panel.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ChurchPanelComponent {
+  protected readonly game = inject(GameService);
+  protected readonly church = this.game.openChurch;
+  protected readonly tab = signal<Tab>('about');
+  private readonly closeBtn = viewChild<ElementRef<HTMLButtonElement>>('closeBtn');
+
+  protected readonly tabs = computed(() => {
+    const c = this.church();
+    if (!c) return [];
+    const tabs: { id: Tab; label: string }[] = [{ id: 'about', label: 'About' }];
+    if (c.content.game) tabs.push({ id: 'game', label: 'Mini-game' });
+    if (c.content.video) tabs.push({ id: 'video', label: 'Video' });
+    return tabs;
+  });
+
+  constructor() {
+    // New church → back to the About tab, focus the sheet for keyboard/screen readers.
+    effect(() => {
+      if (this.church()) {
+        this.tab.set('about');
+        queueMicrotask(() => this.closeBtn()?.nativeElement.focus());
+      }
+    });
+  }
+}

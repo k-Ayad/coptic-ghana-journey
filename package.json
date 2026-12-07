@@ -1,0 +1,32 @@
+{
+  "name": "coptic-ghana-journey",
+  "version": "0.0.0",
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve",
+    "build": "ng build",
+    "watch": "ng build --watch --configuration development",
+    "geo": "node tools/build-geo.mjs"
+  },
+  "private": true,
+  "dependencies": {
+    "@angular/common": "^19.2.0",
+    "@angular/compiler": "^19.2.0",
+    "@angular/core": "^19.2.0",
+    "@angular/platform-browser": "^19.2.0",
+    "@angular/platform-browser-dynamic": "^19.2.0",
+    "@fontsource-variable/nunito": "^5.3.1",
+    "@fontsource/cinzel": "^5.3.1",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular-devkit/build-angular": "^19.2.27",
+    "@angular/cli": "^19.2.27",
+    "@angular/compiler-cli": "^19.2.0",
+    "sane-topojson": "^4.0.0",
+    "topojson-client": "^3.1.0",
+    "typescript": "~5.7.2",
+    "world-atlas": "^2.0.2"
+  }
+}

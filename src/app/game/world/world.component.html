@@ -1,0 +1,112 @@
+<svg #svg class="world" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"
+     role="img" aria-label="Map of Ghana">
+  <defs>
+    <!-- Scenery symbols (feet at 0,0) -->
+    <symbol id="d-palm" overflow="visible">
+      <ellipse cx="0" cy="0" rx="12" ry="4" fill="rgba(30,40,10,.22)" />
+      <path d="M-1.5 0 Q-3 -18 2 -36 L4.5 -35.5 Q0.5 -18 2 0 Z" fill="#8a6a43" />
+      <path d="M3 -37 Q-10 -44 -22 -36 Q-10 -40 3 -35 Z M3 -37 Q16 -46 26 -36 Q14 -40 3 -35 Z M3 -37 Q-4 -52 -14 -54 Q-4 -46 2 -36 Z M3 -37 Q12 -54 22 -52 Q10 -46 4 -36 Z M3 -37 Q2 -52 6 -58 Q5 -48 4 -36 Z" fill="#3f8a3a" />
+    </symbol>
+    <symbol id="d-tree" overflow="visible">
+      <ellipse cx="0" cy="0" rx="15" ry="5" fill="rgba(30,40,10,.22)" />
+      <rect x="-2.5" y="-14" width="5" height="14" rx="2" fill="#7a5a36" />
+      <circle cx="-7" cy="-22" r="10" fill="#4f9a45" />
+      <circle cx="7" cy="-23" r="10" fill="#4f9a45" />
+      <circle cx="0" cy="-31" r="11" fill="#5fae52" />
+      <circle cx="-3" cy="-34" r="4" fill="#79c46a" opacity=".7" />
+    </symbol>
+    <symbol id="d-baobab" overflow="visible">
+      <ellipse cx="0" cy="0" rx="18" ry="5" fill="rgba(40,30,10,.22)" />
+      <path d="M-8 0 Q-7 -14 -5 -24 L-12 -32 L-9 -33 L-3 -27 L-2 -34 L2 -34 L3 -27 L9 -34 L12 -32 L5 -24 Q7 -14 8 0 Z" fill="#9a7650" />
+      <ellipse cx="-11" cy="-35" rx="8" ry="4.5" fill="#8fa64a" />
+      <ellipse cx="0" cy="-38" rx="9" ry="5" fill="#9cb552" />
+      <ellipse cx="11" cy="-35" rx="8" ry="4.5" fill="#8fa64a" />
+    </symbol>
+    <symbol id="d-shrub" overflow="visible">
+      <ellipse cx="0" cy="0" rx="11" ry="3.5" fill="rgba(40,30,10,.18)" />
+      <circle cx="-5" cy="-5" r="6" fill="#9aa85a" />
+      <circle cx="5" cy="-5" r="6" fill="#9aa85a" />
+      <circle cx="0" cy="-9" r="6.5" fill="#aab866" />
+    </symbol>
+    <symbol id="d-tuft" overflow="visible">
+      <path d="M-6 0 L-4 -9 L-2 0 Z M-2 0 L0 -12 L2 0 Z M2 0 L5 -8 L6 0 Z" fill="#6c9a3e" opacity=".75" />
+    </symbol>
+
+    <!-- South: forest green → North: savanna gold -->
+    <linearGradient id="land-gradient" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" [attr.y2]="H">
+      <stop offset="0" stop-color="#e2cf93" />
+      <stop offset="0.45" stop-color="#c9c97e" />
+      <stop offset="0.78" stop-color="#8fbd67" />
+      <stop offset="1" stop-color="#6ea95a" />
+    </linearGradient>
+  </defs>
+
+  <!-- Sea -->
+  <rect class="sea" x="-4000" y="-4000" [attr.width]="W + 8000" [attr.height]="H + 8000" />
+
+  <!-- Shallow water ring around all land -->
+  <g class="shallows">
+    @for (n of neighbours; track n.name) {
+      <path [attr.d]="n.d" />
+    }
+    <path [attr.d]="ghanaPath" />
+  </g>
+
+  <!-- Neighbouring countries -->
+  @for (n of neighbours; track n.name) {
+    <path class="neighbour" [attr.d]="n.d" />
+  }
+
+  <!-- Ghana -->
+  <path class="ghana" [attr.d]="ghanaPath" />
+  @for (d of riverPaths; track $index) {
+    <path class="river" [attr.d]="d" />
+  }
+  <path class="lake" [attr.d]="lakePath" />
+  <path class="border" [attr.d]="borderPath" />
+
+  <!-- Scenery -->
+  <g class="decor">
+    @for (d of decor; track $index) {
+      <use [attr.href]="'#d-' + d.kind"
+           [attr.transform]="'translate(' + d.x + ' ' + d.y + ') scale(' + (d.flip ? -d.scale : d.scale) + ' ' + d.scale + ')'" />
+    }
+  </g>
+
+  <!-- Labels -->
+  @for (l of labels; track l.text) {
+    <g class="map-label" [class]="'map-label ' + l.kind"
+       [attr.transform]="'translate(' + l.p.x + ' ' + l.p.y + ') rotate(' + l.rotate + ')'">
+      <g class="label-scaled">
+        <text text-anchor="middle" y="5">{{ l.text }}</text>
+      </g>
+    </g>
+  }
+
+  <!-- Cities -->
+  @for (c of cities; track c.name) {
+    <g class="city" [class.major]="c.major" [class.capital]="c.capital"
+       [attr.transform]="'translate(' + c.p.x + ' ' + c.p.y + ')'">
+      <g class="label-scaled">
+        <circle [attr.r]="c.capital ? 5 : 3.6" />
+        <text x="8" y="4.5">{{ c.name }}</text>
+      </g>
+    </g>
+  }
+
+  <!-- Churches -->
+  @for (church of game.churches; track church.id) {
+    <g appChurchMarker [church]="church"
+       [visited]="game.isVisited(church.id)"
+       [near]="game.nearbyChurchId() === church.id"></g>
+  }
+
+  <!-- Player -->
+  <g #player>
+    <g class="scaled">
+      <g appCharacter #character></g>
+    </g>
+  </g>
+</svg>
+
+<app-joystick />
