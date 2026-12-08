@@ -1,0 +1,75 @@
+<div class="area">
+  <div class="energy" role="meter" aria-label="Energy" [attr.aria-valuenow]="energy()" aria-valuemin="0" [attr.aria-valuemax]="10">
+    @for (s of segs; track s) { <i [class.on]="s < energy()"></i> }
+    <b aria-hidden="true">{{ energy() }}</b>
+  </div>
+
+  <svg class="backdrop" viewBox="0 0 360 300" preserveAspectRatio="xMidYMax slice" role="img"
+       [attr.aria-label]="'Monastery: ' + (stage() ? stageNames.slice(0, stage()).join(', ') : 'nothing built yet')">
+    <rect width="360" height="300" class="sky" />
+    <circle cx="300" cy="96" r="22" class="sun" />
+    <path d="M0 250 Q70 218 150 244 T360 232 V300 H0Z" class="dune back" />
+    <path d="M0 276 Q90 250 190 270 T360 262 V300 H0Z" class="dune front" />
+    <g class="palm"><path d="M40 270 Q44 240 38 214" /><path d="M38 214 q-18-4-26 8 M38 214 q-8-18-24-14 M38 214 q10-16 26-10 M38 214 q18 2 24 14" /></g>
+    <!-- 3 harvests: main gates -->
+    <g class="part gates" [class.on]="stage() >= 1">
+      <rect x="150" y="226" width="14" height="40" /><rect x="204" y="226" width="14" height="40" />
+      <path d="M150 232 Q184 196 218 232 L218 240 Q184 206 150 240Z" /><path d="M178 214h12v14h-12z" class="gold" />
+    </g>
+    <!-- 6: church -->
+    <g class="part church" [class.on]="stage() >= 2">
+      <rect x="116" y="170" width="70" height="62" /><path d="M110 172 L151 140 L192 172Z" class="roof" />
+      <path d="M151 140v-18M144 130h14" class="cross" /><path d="M140 232v-26a11 11 0 0 1 22 0v26z" class="door" />
+    </g>
+    <!-- 9: retreat & conference house -->
+    <g class="part house" [class.on]="stage() >= 3">
+      <rect x="214" y="190" width="100" height="42" /><path d="M208 192 L264 164 L320 192Z" class="roof" />
+      <rect x="226" y="204" width="14" height="14" class="gold" /><rect x="256" y="204" width="14" height="14" class="gold" /><rect x="286" y="204" width="14" height="14" class="gold" />
+    </g>
+    <!-- 12: school -->
+    <g class="part school" [class.on]="stage() >= 4">
+      <rect x="40" y="196" width="84" height="38" /><path d="M34 198 H130 L82 174Z" class="roof" />
+      <path d="M82 174v-22" class="cross" /><path d="M82 152h16l-4 5 4 5H82z" class="flag" />
+      <rect x="56" y="208" width="12" height="12" class="gold" /><rect x="96" y="208" width="12" height="12" class="gold" /><rect x="76" y="212" width="12" height="22" class="door" />
+    </g>
+  </svg>
+  <p class="caption" role="status" aria-live="polite">{{ status() }}</p>
+
+  <div class="grid" role="group" aria-label="Farm plots">
+    @for (i of cells; track i) {
+      @let p = view()[i];
+      <button type="button" class="plot" [class]="'plot ' + p.state" [attr.data-plot]="i"
+              [class.focus]="kbd() && focus() === i" [class.tired]="p.busy" [attr.data-crop]="p.crop"
+              [attr.aria-label]="'Plot ' + (i + 1) + ', ' + (p.state === 'empty' ? 'empty, tap to plant' : crops[p.crop] + ', ' + p.state + (p.state === 'planted' ? ', tap to water' : p.state === 'ripe' ? ', tap to harvest' : ''))"
+              [disabled]="paused()" (pointerdown)="onPlot(i, $event)" (click)="onPlotClick(i, $event)">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <ellipse cx="24" cy="41" rx="19" ry="6" class="soil" />
+          @switch (p.state) {
+            @case ('planted') { <circle cx="24" cy="38" r="2.6" class="seed" /> }
+            @case ('watered') { <circle cx="24" cy="38" r="2.6" class="seed" /><path d="M15 22q-3 5 0 7t3-7M30 18q-3 5 0 7t3-7M24 26q-3 5 0 7t3-7" class="drop" /> }
+            @case ('growing') { <g app-crop [crop]="p.crop" [ripe]="false" /> }
+            @case ('ripe') { <g class="glow"><circle cx="24" cy="26" r="20" /></g><g app-crop [crop]="p.crop" [ripe]="true" /> }
+          }
+        </svg>
+        @if (naming()?.plot === i) { <span class="name">{{ naming()?.text }}</span> }
+        @if (p.busy) { <span class="tiredmark" aria-hidden="true">…</span> }
+      </button>
+    }
+  </div>
+
+  @for (f of flights(); track f.id) {
+    <div class="raven" [attr.data-flight]="f.id" aria-hidden="true">
+      <svg viewBox="0 0 48 32"><path d="M4 16q10-12 22-4 6-6 18-6-6 6-8 10 4 2 6 6-8 0-12-3-8 8-22 4-4-2-4-7z" /><circle cx="36" cy="12" r="1.8" class="eye" /></svg>
+    </div>
+  }
+  @for (l of loaves(); track l.id) {
+    <button type="button" class="loaf" [class.landed]="l.landed" [attr.data-loaf]="l.id" aria-label="Bread: tap to collect, or press B"
+            [disabled]="paused()" (pointerdown)="onLoaf(l.id, $event)" (click)="loafClick(l.id, $event)">
+      <svg viewBox="0 0 32 24" aria-hidden="true"><path d="M3 14q0-9 13-9t13 9q0 6-13 6T3 14z" /><path d="M10 10l3 4M17 8l3 5M22 11l2 3" /></svg>
+    </button>
+  }
+
+  @if (phase() !== 'play') {
+    <div class="party" aria-hidden="true"><span>✦</span><span>✦</span><span>✦</span><span>✦</span><span>✦</span><span>✦</span></div>
+  }
+</div>

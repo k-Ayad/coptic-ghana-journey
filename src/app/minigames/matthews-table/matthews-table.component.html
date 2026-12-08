@@ -1,0 +1,39 @@
+<div class="game">
+  <p class="label" role="status" aria-live="polite">{{ label() }}</p>
+
+  <div class="table" [class.merged]="phase() === 'scroll' || phase() === 'done'">
+    <div class="slots" aria-hidden="true">
+      @for (s of slots; track s) {
+        <div class="slot" [class.target]="hint()?.target === s"><span>{{ s + 1 }}</span></div>
+      }
+    </div>
+    <div class="coins" role="group" aria-label="Coins">
+      @for (coin of slots; track coin) {
+        @let p = pos()[coin];
+        <button type="button" class="coin" [attr.data-coin]="coin" [attr.data-slot]="p.s"
+                [style.--c]="p.c" [style.--r]="p.r"
+                [class.sel]="selected() === p.s" [class.locked]="coin === p.s" [class.shake]="shake() === p.s"
+                [class.moving]="swapping()?.includes(p.s)" [class.hint]="hint()?.slot === p.s"
+                [class.focus]="kbd() && focus() === p.s"
+                [attr.aria-label]="words[coin] + ', slot ' + (p.s + 1) + (coin === p.s ? ', in place' : '')"
+                [attr.aria-disabled]="coin === p.s"
+                [disabled]="paused()"
+                (pointerdown)="onPointer(p.s, $event)" (click)="onClick(p.s, $event)">
+          <span class="w">{{ soft(words[coin]) }}</span>
+          @if (coin === p.s) { <i class="lock" aria-hidden="true">✓</i> }
+          @if (hint()?.slot === p.s) { <b class="arrow" aria-hidden="true">{{ hintArrow() }} {{ hint()!.target + 1 }}</b> }
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (phase() === 'scroll' || phase() === 'done') {
+    <section class="scroll" aria-label="The verse">
+      <p class="verse">
+        @for (w of verseWords; track $index) { <span [class.lit]="lit() >= $index">{{ w }} </span> }
+      </p>
+      <p class="ref">{{ reference }}</p>
+      @if (spoken()) { <p class="read" aria-hidden="true">Reading aloud…</p> }
+    </section>
+  }
+</div>

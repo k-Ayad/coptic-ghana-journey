@@ -1,0 +1,53 @@
+@use '../../../theme' as *;
+
+:host {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #3f8f4a;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.river { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+// Distance bar + crate counter, just under the host's top bar.
+.hud {
+  position: absolute; top: 6px; left: 10px; right: 10px;
+  display: flex; align-items: center; gap: 12px; pointer-events: none;
+}
+.bar {
+  position: relative; flex: 1; height: 28px; padding: 0 14px;
+  border-radius: 999px; background: rgba(255, 255, 255, 0.85); border: 2px solid rgba($maroon, 0.3);
+  .line { position: absolute; left: 20px; right: 24px; top: 50%; border-top: 3px dashed rgba($maroon, 0.45); }
+  .canoe, .landing { position: absolute; top: 50%; width: 22px; height: 22px; transform: translate(-50%, -50%); color: $maroon; }
+  .canoe { left: 0; svg { fill: $gold; } }
+  .landing { left: auto; right: 2px; transform: translateY(-50%); color: $ghana-green; }
+}
+.canoe { margin-left: 20px; }
+.crates {
+  display: flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9); border: 2px solid rgba($maroon, 0.3); font-weight: 800; color: $maroon;
+  svg { width: 18px; height: 18px; }
+}
+
+// Hold zones: faint halves with an arrow; the held half lights up.
+.zones { position: absolute; inset: 44px 0 0; display: grid; grid-template-columns: 1fr 1fr; pointer-events: none; }
+.zone {
+  display: grid; place-items: end center; padding-bottom: 14px; color: rgba(255, 255, 255, 0.55);
+  font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em;
+  svg { width: 34px; height: 34px; stroke-width: 3; }
+  span { display: block; }
+  &.on { background: rgba(255, 255, 255, 0.14); color: #fff; }
+}
+
+.landing-msg {
+  position: absolute; left: 20px; right: 20px; bottom: 16px; padding: 10px 14px; text-align: center;
+  border-radius: 14px; background: $ivory; border: 2px solid $gold; font-weight: 800; color: $maroon;
+}
+
+:host-context(.l) .zones { inset: 40px 0 0; }

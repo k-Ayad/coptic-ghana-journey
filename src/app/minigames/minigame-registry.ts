@@ -12,5 +12,10 @@ export const MINIGAME_REGISTRY: Partial<Record<MiniGameId, MiniGameLoader>> = {
     import('./workshop-hero/workshop-hero.component').then((m) => m.WorkshopHeroComponent),
   'fishers-of-men': () =>
     import('./fishers-of-men/fishers-of-men.component').then((m) => m.FishersOfMenComponent),
+  'across-the-volta': () =>
+    import('./across-the-volta/across-the-volta.component').then((m) => m.AcrossTheVoltaComponent),
+  'ravens-bread': () => import('./ravens-bread/ravens-bread.component').then((m) => m.RavensBreadComponent),
+  'matthews-table': () =>
+    import('./matthews-table/matthews-table.component').then((m) => m.MatthewsTableComponent),
   oware: () => import('./oware/oware.component').then((m) => m.OwareComponent),
 };

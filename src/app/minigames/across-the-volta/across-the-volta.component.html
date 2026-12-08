@@ -1,0 +1,26 @@
+<canvas #cv class="river" aria-hidden="true"></canvas>
+
+<div class="hud">
+  <div class="bar" role="img" [attr.aria-label]="'Distance to the landing'">
+    <span class="line"></span>
+    <span #marker class="canoe" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M12 2c4 4 5 11 4 19H8c-1-8 0-15 4-19z" /></svg>
+    </span>
+    <span class="landing" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7M5 10v10h14V10M10 20v-6h4v6" /></svg>
+    </span>
+  </div>
+  <p class="crates" role="status" [attr.aria-label]="crates() + ' of ' + total + ' crates'">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v13H4zM4 6l16 13M20 6 4 19" /></svg>
+    <b>{{ crates() }} / {{ total }}</b>
+  </p>
+</div>
+
+<div class="zones" aria-hidden="true">
+  <div class="zone left" [class.on]="leftHeld()"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" /></svg><span>Hold</span></div>
+  <div class="zone right" [class.on]="rightHeld()"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></svg><span>Hold</span></div>
+</div>
+
+@if (phase() !== 'sail') {
+  <p class="landing-msg" role="status">Landing! The children carry the crates to the school hall.</p>
+}

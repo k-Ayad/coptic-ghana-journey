@@ -1,0 +1,90 @@
+@use '../../../theme' as *;
+
+:host {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #6f4a2c;
+  color: $ink;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  --gap: 8px;
+  --gy: 22px;
+}
+:host(.paused) * { animation-play-state: paused !important; }
+
+.game {
+  position: relative; height: 100%; display: grid; align-content: center; justify-items: center; gap: 18px; padding: 12px;
+  background: radial-gradient(circle at 50% 40%, #8a5a3c, #5b3a25);
+}
+.label { color: #fbf6ea; font-size: 16px; font-weight: 800; text-align: center; min-height: 24px; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4); }
+
+// The table: 2 × 4 slots; coins are laid over the same grid and glide between slots.
+.table { position: relative; width: 100%; max-width: 344px; aspect-ratio: 344 / 190; transition: opacity 400ms, transform 400ms; }
+.table.merged { opacity: 0; transform: scale(0.4); pointer-events: none; }
+.slots, .coins { position: absolute; inset: 0; }
+.slots { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, 1fr); gap: var(--gy) var(--gap); }
+.slot {
+  border-radius: 50%; display: grid; place-items: end center; padding-bottom: 2px;
+  background: rgba(0, 0, 0, 0.18); border: 2px dashed rgba(255, 255, 255, 0.22);
+  span { font-size: 11px; font-weight: 800; color: rgba(255, 255, 255, 0.55); transform: translateY(14px); }
+  &.target { border-color: #fff; background: rgba(255, 255, 255, 0.25); span { color: #fff; } }
+}
+.coin {
+  @include tap;
+  position: absolute; left: 0; top: 0;
+  width: calc((100% - 3 * var(--gap)) / 4); height: calc((100% - var(--gy)) / 2);
+  transform: translate(calc(var(--c) * (100% + var(--gap))), calc(var(--r) * (100% + var(--gy))));
+  transition: transform 240ms ease-in-out;
+  border-radius: 50%; padding: 3px; display: grid; place-items: center; touch-action: none;
+  background: radial-gradient(circle at 35% 30%, #f0d36a, #c9a227 70%, #9c7a14);
+  border: 4px double #8a6a10; box-shadow: 0 4px 0 rgba(0, 0, 0, 0.3), inset 0 0 0 3px rgba(255, 255, 255, 0.25);
+  color: $ink;
+  .w { font-family: inherit; font-size: 14px; font-weight: 800; line-height: 1.1; text-align: center; hyphens: manual; overflow-wrap: normal; max-width: 100%; }
+  .lock { position: absolute; top: -4px; right: -4px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 12px; font-weight: 900; background: $ghana-green; color: #fff; border: 2px solid #fff; }
+  .arrow { position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); padding: 1px 8px; border-radius: 999px; background: #fff; color: $maroon; font-size: 13px; white-space: nowrap; box-shadow: $shadow-sm; }
+  &:disabled { opacity: 1; }
+  // Locked: a solid gold rim; it cannot be picked up.
+  &.locked { border: 4px solid #fff3b0; box-shadow: 0 0 0 3px $gold, 0 4px 0 rgba(0, 0, 0, 0.3); cursor: default; }
+  // Selected: lifted and glowing.
+  &.sel { z-index: 3; margin-top: -10px; box-shadow: 0 14px 0 rgba(0, 0, 0, 0.2), 0 0 0 5px #fff, 0 0 26px rgba(255, 255, 255, 0.8); }
+  &.focus { outline: 4px solid #fff; outline-offset: 3px; }
+  &.hint:not(.sel) { animation: glow 900ms ease-in-out infinite; box-shadow: 0 0 0 5px #fff, 0 0 22px rgba(255, 255, 255, 0.9); }
+  &.shake { animation: shake 380ms; }
+  &.moving { z-index: 4; .w { animation: arc 240ms ease-in-out; } }
+}
+
+.scroll {
+  position: absolute; left: 16px; right: 16px; top: 50%; transform: translateY(-50%); z-index: 6;
+  padding: 22px 18px 16px; text-align: center; border-radius: 12px; animation: unroll 500ms ease-out;
+  background: #f6ecce; border: 3px solid #a67c2a; box-shadow: $shadow-lg;
+  &::before, &::after { content: ''; position: absolute; left: -8px; right: -8px; height: 12px; border-radius: 6px; background: #c9a227; border: 2px solid #8a6a10; }
+  &::before { top: -8px; }
+  &::after { bottom: -8px; }
+  .verse { font: 700 21px/1.45 $font-display; color: $maroon-dark; span { opacity: 0.55; transition: opacity 150ms; &.lit { opacity: 1; color: $maroon; } } }
+  .ref { margin-top: 8px; font-weight: 800; color: $ink-soft; }
+  .read { margin-top: 6px; font-size: 12px; color: $ghana-green; font-weight: 800; }
+}
+
+@keyframes shake { 20%, 60% { transform: translate(calc(var(--c) * (100% + var(--gap)) - 5px), calc(var(--r) * (100% + var(--gy)))); } 40%, 80% { transform: translate(calc(var(--c) * (100% + var(--gap)) + 5px), calc(var(--r) * (100% + var(--gy)))); } }
+@keyframes arc { 50% { transform: translateY(-26px) scale(1.1); } }
+@keyframes glow { 50% { filter: brightness(1.2); } }
+@keyframes unroll { from { transform: translateY(-50%) scaleY(0.2); opacity: 0; } }
+
+// ---- Landscape (640 x 360): 2 × 4 (eight in a row would be under 72 px) ------------------
+:host-context(.l) {
+  .game { gap: 12px; }
+  .table { max-width: 560px; aspect-ratio: 560 / 236; }
+  .coin .w { font-size: 18px; }
+  .scroll { left: 40px; right: 40px; .verse { font-size: 22px; } }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coin { transition: none; }
+  .coin.moving .w, .coin.hint, .coin.shake { animation: none; }
+  .coin.sel { margin-top: 0; }
+  .scroll { animation: none; }
+  .table { transition: opacity 200ms; }
+}
