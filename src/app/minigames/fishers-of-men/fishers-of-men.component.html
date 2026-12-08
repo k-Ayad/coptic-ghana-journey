@@ -1,0 +1,18 @@
+<canvas #cv class="water" aria-hidden="true"></canvas>
+
+<ol class="verse" [attr.aria-label]="'Verse: ' + caught() + ' of ' + words.length + ' words caught'">
+  @for (w of words; track $index; let i = $index) {
+    <li [class.caught]="i < caught()" [class.next]="i === caught()" [class.later]="i > caught()">
+      {{ w }}
+    </li>
+  }
+</ol>
+
+<p class="sr" role="status" aria-live="polite">{{ label() }}</p>
+
+@if (phase() !== 'play') {
+  <div class="done" role="status">
+    <p class="v">“{{ fullVerse }}”</p>
+    <p class="ref">{{ reference }}</p>
+  </div>
+}

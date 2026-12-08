@@ -1,0 +1,36 @@
+@if (church(); as c) {
+  <section class="card" appSheetFocus role="dialog" aria-modal="true" aria-labelledby="arrival-title">
+    <div class="stripe"></div>
+    <button class="close" type="button" aria-label="Close" (click)="game.closeArrival()">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+    </button>
+
+    <p class="eyebrow">Church {{ c.order }} of {{ total }} · {{ c.city }}</p>
+    <h2 id="arrival-title">{{ c.name }}</h2>
+
+    <div class="word">
+      @if (c.word.audio) {
+        <button class="sound" type="button" [attr.aria-label]="'Hear ' + c.word.text" (click)="audio.playWord(c.word)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Zm12 0q2 3 0 6m3-9q4 6 0 12" /></svg>
+        </button>
+      }
+      <div>
+        <strong>{{ c.word.text }}!</strong>
+        <span>“{{ c.word.meaning }}” in {{ c.word.lang }}</span>
+      </div>
+    </div>
+
+    <p class="line">{{ c.arrivalLine }}</p>
+
+    <div class="actions">
+      <button class="play" type="button" (click)="game.openGames(c.id)">
+        @if (best() > 0) {
+          Play again · <span aria-hidden="true">{{ bestText() }}</span><span class="sr">{{ best() }} of 3 stars</span>
+        } @else {
+          Play: {{ c.game.title }}
+        }
+      </button>
+      <button class="meet" type="button" (click)="game.openChurchPanel(c.id)">Meet the church</button>
+    </div>
+  </section>
+}

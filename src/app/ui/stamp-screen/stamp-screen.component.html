@@ -1,0 +1,56 @@
+<section class="screen" appSheetFocus role="dialog" aria-modal="true" aria-labelledby="stamp-eyebrow">
+  <div class="stripe"></div>
+  <div class="col">
+    <div class="left">
+      <p class="eyebrow" id="stamp-eyebrow">{{ eyebrow() }}</p>
+      <div class="stamp" [class.press]="award().isFirst" aria-hidden="false">
+        <app-stamp-art class="icon" [icon]="church().stamp.icon" />
+        <span class="saint">{{ church().saintName }}</span>
+        <span class="city">{{ church().city.toUpperCase() }}</span>
+      </div>
+      <p class="stars" role="img" [attr.aria-label]="result().stars + ' of 3 stars'">
+        @for (on of earnedStars(); track $index) {
+          <svg viewBox="0 0 24 24" [class.on]="on"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9Z" /></svg>
+        }
+      </p>
+      @if (award().improved) { <p class="newbest">New best!</p> }
+    </div>
+
+    <div class="right">
+      <article class="card">
+        <h3>Saint</h3>
+        <p>{{ church().saintLesson }}</p>
+      </article>
+      <article class="card adinkra">
+        @if (church().adinkra.art) {
+          <img [src]="church().adinkra.art" alt="" width="44" height="44" />
+        } @else {
+          <span class="art" aria-hidden="true"></span>
+        }
+        <div>
+          <h3>Adinkra · {{ church().adinkra.name }}</h3>
+          <p>{{ church().adinkra.meaning }}</p>
+        </div>
+      </article>
+      <article class="card word">
+        <div>
+          <h3>Word · {{ church().word.lang }}</h3>
+          <p><strong>{{ church().word.text }}</strong>, “{{ church().word.meaning }}”</p>
+        </div>
+        @if (church().word.audio) {
+          <button class="sound" type="button" [attr.aria-label]="'Hear ' + church().word.text" (click)="playWord()">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Zm12 0q2 3 0 6" /></svg>
+          </button>
+        }
+      </article>
+      @if (award().isFirst && discovered()) {
+        <p class="discovered">Discovered: {{ discovered() }}</p>
+      }
+
+      <div class="actions">
+        <button class="primary" type="button" (click)="primary()">{{ primaryLabel() }}</button>
+        <button class="again" type="button" (click)="replay()">Play again</button>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,5 +1,5 @@
 <svg #svg class="world" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"
-     role="img" aria-label="Map of Ghana">
+     role="img" aria-label="Map of Ghana" [class.is-overview]="game.overview()" (click)="onMapTap()">
   <defs>
     <!-- Scenery symbols (feet at 0,0) -->
     <symbol id="d-palm" overflow="visible">
@@ -96,7 +96,7 @@
 
   <!-- Churches -->
   @for (church of game.churches; track church.id) {
-    <g appChurchMarker [church]="church"
+    <g appChurchMarker [church]="church" (click)="onMarkerTap(church, $event)"
        [visited]="game.isVisited(church.id)"
        [near]="game.nearbyChurchId() === church.id"></g>
   }
@@ -110,3 +110,31 @@
 </svg>
 
 <app-joystick />
+
+<!-- Guide arrow: positioned by the loop (direct DOM writes) -->
+<div class="guide-area" #guideArea aria-hidden="true"></div>
+<div class="guide" #guide>
+  <button type="button" class="guide-btn" aria-label="Show the way to your destination" (click)="game.toggleDestinationOverview()">
+    <span class="guide-arrow" #guideArrow>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" /></svg>
+    </span>
+    <span class="guide-label" #guideLabel></span>
+  </button>
+</div>
+
+<!-- Overview: church popover -->
+@if (game.overviewPopover(); as pv) {
+  @if (popoverChurch(); as pc) {
+    <div class="popover" role="dialog" [attr.aria-label]="pc.name" [class.below]="pv.y < 170"
+         [style.left.px]="popoverLeft(pv.x)" [style.top.px]="pv.y" (click)="$event.stopPropagation()">
+      <strong>{{ pc.name }}</strong>
+      <span>{{ pc.city }}</span>
+      <span class="state">{{ stateOf(pc.id) }}</span>
+      @if (game.destinationId() === pc.id) {
+        <button type="button" (click)="game.clearDestination(); game.showOverviewPopover(null)">Clear destination</button>
+      } @else {
+        <button type="button" (click)="game.setDestination(pc.id)">Set as destination</button>
+      }
+    </div>
+  }
+}

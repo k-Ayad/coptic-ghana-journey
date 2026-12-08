@@ -1,0 +1,69 @@
+@if (church(); as c) {
+  <!-- Playing: top bar + the scaled play area. The game component is created into #slot. -->
+  @if (state() === 'loading' || state() === 'playing' || state() === 'paused') {
+    <div class="play">
+      <header class="bar">
+        <button class="pause" type="button" aria-label="Pause" [disabled]="state() !== 'playing'" (click)="pause()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" /></svg>
+        </button>
+        <span class="pill" #pill role="timer" aria-label="Time played">0:00</span>
+      </header>
+      <div class="fit" #fit>
+        <div class="stage" #stage [class.l]="landscape()"><ng-container #slot /></div>
+      </div>
+      @if (state() === 'loading') { <p class="loading" role="status">Loading…</p> }
+    </div>
+  }
+
+  <!-- Intro -->
+  @if (state() === 'intro' || state() === 'unavailable' || state() === 'error') {
+    <div class="scrim" (click)="close()">
+      <section class="sheet" appSheetFocus role="dialog" aria-modal="true" aria-labelledby="gh-title" (click)="$event.stopPropagation()">
+        <div class="stripe"></div>
+        <div class="body">
+          <h2 id="gh-title">{{ c.game.title }}</h2>
+          <p class="meta"><span>{{ c.game.genre }}</span><span>{{ c.name }}</span></p>
+          <p class="pitch">{{ c.game.pitch }}</p>
+          <ol class="steps">
+            @for (s of c.game.steps; track $index) { <li>{{ s }}</li> }
+          </ol>
+          <p class="controls">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V5a2 2 0 0 1 4 0v5l4 1a2 2 0 0 1 1.5 2.4L17 19a3 3 0 0 1-3 2h-3a3 3 0 0 1-2.4-1.2L5 15a1.6 1.6 0 0 1 2.4-2Z" /></svg>
+            {{ c.game.controls }}
+          </p>
+          @if (best() > 0) { <p class="best"><span aria-hidden="true">Best: {{ bestText() }}</span><span class="sr">Best: {{ best() }} of 3 stars</span></p> }
+          @if (state() === 'error') { <p class="note" role="alert">The game could not load. Check your connection and try again.</p> }
+          @if (!available()) { <p class="note">This game arrives in a later phase.</p> }
+        </div>
+        <div class="foot">
+          <button class="primary" type="button" [disabled]="!available()" (click)="start()">{{ best() > 0 ? 'Play again' : 'Start' }}</button>
+          <button class="secondary" type="button" (click)="close()">Back</button>
+        </div>
+      </section>
+    </div>
+  }
+
+  <!-- Pause -->
+  @if (state() === 'paused') {
+    <div class="scrim">
+      <section class="sheet small" appSheetFocus role="dialog" aria-modal="true" aria-labelledby="gp-title">
+        <div class="stripe"></div>
+        <div class="body"><h2 id="gp-title">Paused</h2></div>
+        <div class="foot">
+          <button class="primary" type="button" (click)="resume()">Resume</button>
+          <button class="secondary" type="button" (click)="restart()">Restart</button>
+          <button class="secondary" type="button" role="switch" [attr.aria-checked]="audio.soundOn()" (click)="audio.setSound(!audio.soundOn())">
+            Sound: {{ audio.soundOn() ? 'On' : 'Off' }}
+          </button>
+          <button class="danger" type="button" (click)="leave()">Leave game</button>
+        </div>
+      </section>
+    </div>
+  }
+
+  <!-- Result: the stamp screen -->
+  @if (state() === 'result' && outcome(); as o) {
+    <app-stamp-screen [church]="c" [result]="o.result" [award]="o.award"
+                      (act)="onStampAction($event)" (again)="onPlayAgain()" />
+  }
+}

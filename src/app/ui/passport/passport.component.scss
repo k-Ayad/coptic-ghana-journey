@@ -1,0 +1,206 @@
+@use '../../../theme' as *;
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.stripe { position: absolute; inset: 0 0 auto; height: 5px; background: $ghana-stripe; }
+
+// ---- Full-screen passport ------------------------------------------------------
+.screen {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  background: $ivory;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  animation: pp-in 220ms ease-out;
+}
+.head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 16px 6px 20px;
+  h2 { font-family: $font-display; font-weight: 700; font-size: 25px; color: $maroon; line-height: 1.15; }
+  .total { margin-top: 2px; font-size: 14px; font-weight: 800; color: $maroon; }
+}
+.close {
+  @include tap;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba($maroon, 0.08);
+  display: grid;
+  place-items: center;
+  svg { width: 20px; height: 20px; fill: none; stroke: $maroon; stroke-width: 2.4; stroke-linecap: round; }
+}
+
+.tabs {
+  flex: none;
+  display: flex;
+  gap: 4px;
+  margin: 8px 16px 0;
+  padding: 4px;
+  border-radius: 14px;
+  background: rgba($maroon, 0.07);
+  button {
+    @include tap;
+    flex: 1;
+    min-height: 44px;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 13.5px;
+    color: $ink-soft;
+    &[aria-selected='true'] { background: #fff; color: $maroon; box-shadow: $shadow-sm; }
+  }
+}
+
+.content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px 16px 24px;
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+// ---- Stamps ------------------------------------------------------------------
+.grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px 10px;
+}
+.cell {
+  @include tap;
+  width: 100%;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding: 4px 0;
+  .name { font-size: 13px; font-weight: 800; color: $ink-soft; text-align: center; line-height: 1.2; }
+  .stars { font-size: 15px; color: $maroon; letter-spacing: 1px; }
+  .status { font-size: 12px; font-weight: 700; color: $ink-soft; text-align: center; line-height: 1.2; }
+  &.earned .name { color: $ink; }
+}
+.medal {
+  width: min(96px, 100%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 2px dashed rgba($maroon, 0.35);
+  color: $ink-soft;
+  b { font-family: $font-display; font-size: 26px; font-weight: 700; }
+  &.earned {
+    border: 4px solid $gold;
+    background: $maroon;
+    color: $gold-light;
+    transform: rotate(-6deg);
+    app-stamp-art { width: 58%; height: 58%; }
+  }
+}
+
+// ---- Journey road --------------------------------------------------------------
+.road {
+  list-style: none;
+  display: grid;
+  li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    gap: 14px;
+    padding-bottom: 20px;
+    &:last-child { padding-bottom: 0; }
+    // connector to the next node, filled when the next node is done
+    &:not(:last-child)::before {
+      content: '';
+      position: absolute;
+      left: 21px;
+      top: 44px;
+      bottom: 0;
+      width: 3px;
+      border-radius: 2px;
+      background: repeating-linear-gradient(180deg, rgba($maroon, 0.3) 0 5px, transparent 5px 9px);
+    }
+    &.done:not(:last-child)::before { background: $maroon; }
+  }
+  .node {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    border: 2px dashed rgba($maroon, 0.4);
+    color: $ink-soft;
+  }
+  .done .node { background: $maroon; color: $gold-light; border: 3px solid $gold; }
+  .text { display: grid; gap: 2px; align-content: start; strong { font-size: 16px; color: $ink; } small { font-size: 12.5px; font-weight: 800; color: $ink-soft; } span { font-size: 14px; color: $body-soft; line-height: 1.4; } }
+}
+
+// ---- Discovered ----------------------------------------------------------------
+.cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.count {
+  padding: 14px;
+  border-radius: 18px;
+  background: #fff;
+  border: 1px solid rgba($maroon, 0.1);
+  h3 { font-size: 13px; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase; color: $ink-soft; }
+  .big { font-family: $font-display; font-size: 34px; font-weight: 700; color: $maroon; line-height: 1.2; small { font-size: 18px; color: $ink-soft; } }
+  .bar { height: 8px; border-radius: 4px; background: rgba($ghana-green, 0.14); overflow: hidden; span { display: block; height: 100%; background: $ghana-green; } }
+  ul { list-style: none; margin-top: 10px; display: grid; gap: 3px; font-size: 14px; color: rgba($ink-soft, 0.9); }
+  li.seen { color: $ink; font-weight: 800; }
+}
+.extra { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 16px; font-size: 14.5px; color: $body-soft; b { color: $maroon; } }
+
+// ---- Words ---------------------------------------------------------------------
+.words {
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: #fff; border: 1px solid rgba($maroon, 0.08); min-height: 56px; }
+  .w { flex: 1; min-width: 0; display: grid; strong { font-size: 16.5px; color: $ink; } small { font-size: 13px; color: $ink-soft; font-weight: 700; } }
+  .chip { padding: 3px 10px; border-radius: 999px; background: $green-tint; color: #0d5a37; font-size: 12.5px; font-weight: 800; }
+  .tick svg { width: 22px; height: 22px; fill: none; stroke: $ghana-green; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; display: block; }
+}
+.sound {
+  @include tap;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: $ghana-green;
+  display: inline-grid;
+  place-items: center;
+  vertical-align: middle;
+  svg { width: 22px; height: 22px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+}
+
+@keyframes pp-in { from { opacity: 0; transform: translateY(16px); } }
+
+// ---- Responsive ----------------------------------------------------------------
+// Journey road runs horizontally on wide screens and landscape.
+@media (min-width: 640px), (orientation: landscape) {
+  .road {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(104px, 1fr);
+    overflow-x: auto;
+    li {
+      grid-template-columns: 1fr;
+      justify-items: center;
+      text-align: center;
+      padding: 0 6px;
+      &:not(:last-child)::before { left: calc(50% + 22px); right: calc(-50% + 22px); top: 21px; bottom: auto; width: auto; height: 3px; background: repeating-linear-gradient(90deg, rgba($maroon, 0.3) 0 5px, transparent 5px 9px); }
+      &.done:not(:last-child)::before { background: $maroon; }
+    }
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .head { padding-top: 10px; h2 { font-size: 21px; } }
+  .medal { width: min(80px, 100%); }
+}
+@media (prefers-reduced-motion: reduce) { .screen { animation: none; } }

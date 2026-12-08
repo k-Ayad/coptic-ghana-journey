@@ -88,3 +88,94 @@
 .is-far .decor,
 .is-far .city:not(.major) { display: none; }
 .is-far .map-label.country text { font-size: 11px; }
+
+// ---- Guide arrow (positioned by the loop) -------------------------------------
+.guide-area {
+  position: absolute;
+  pointer-events: none;
+  visibility: hidden;
+  inset:
+    calc(84px + env(safe-area-inset-top))
+    calc(72px + env(safe-area-inset-right))
+    calc(100px + env(safe-area-inset-bottom))
+    calc(72px + env(safe-area-inset-left));
+}
+.guide {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 5;
+  pointer-events: none;
+  visibility: hidden;
+  &.is-shown { visibility: visible; }
+}
+.guide-btn {
+  pointer-events: auto;
+  position: absolute;
+  left: -22px;
+  top: -22px;
+  width: 44px;
+  height: 44px;
+  display: block;
+  cursor: pointer;
+  touch-action: manipulation;
+  &:focus-visible { outline: 3px solid #c9a227; outline-offset: 3px; border-radius: 50%; }
+}
+.guide-arrow {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #6b1d2a;
+  border: 2px solid #c9a227;
+  box-shadow: 0 4px 14px rgba(42, 31, 23, 0.35);
+  svg { width: 24px; height: 24px; fill: none; stroke: #e7c75a; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+}
+.guide-label {
+  position: absolute;
+  top: 48px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(251, 246, 234, 0.96);
+  color: #6b1d2a;
+  font: 800 12.5px 'Nunito Variable', system-ui, sans-serif;
+  box-shadow: 0 2px 8px rgba(42, 31, 23, 0.25);
+}
+
+// ---- Overview ------------------------------------------------------------------
+.world.is-overview { cursor: default; }
+.popover {
+  position: absolute;
+  z-index: 6;
+  width: 220px;
+  transform: translate(-50%, calc(-100% - 22px));
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: #fbf6ea;
+  box-shadow: 0 8px 28px rgba(42, 31, 23, 0.32);
+  animation: pop-in 160ms ease-out;
+  &.below { transform: translate(-50%, 22px); }
+  strong { font-size: 15px; line-height: 1.25; color: #6b1d2a; }
+  span { font-size: 13px; font-weight: 700; color: #6e5f52; }
+  .state { color: #006b3f; }
+  button {
+    margin-top: 8px;
+    min-height: 48px;
+    border-radius: 12px;
+    background: #6b1d2a;
+    color: #fff;
+    border: 2px solid #c9a227;
+    font-weight: 800;
+    font-size: 14.5px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+}
+@keyframes pop-in { from { opacity: 0; transform: translate(-50%, calc(-100% - 12px)); } }
+@media (prefers-reduced-motion: reduce) { .popover { animation: none; } }

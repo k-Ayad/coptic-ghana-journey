@@ -54,6 +54,15 @@ $ivory: #fbf6ea;
   50% { transform: translateY(-3px); }
 }
 
+.hit { fill: transparent; pointer-events: none; }
+:host-context(.is-overview) .hit { pointer-events: all; cursor: pointer; }
+
+// The destination, when it is on screen, pulses like a church you are near.
+:host(.is-destination) .near-ring {
+  opacity: 1;
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .near-ring, .building { animation: none !important; }
 }

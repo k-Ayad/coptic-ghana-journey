@@ -4,10 +4,14 @@
              (click)="$event.stopPropagation()">
       <div class="stripe"></div>
       <h2 id="pause-title">Journey paused</h2>
-      <p class="sub">{{ game.progress().done }} of {{ game.progress().total }} churches visited</p>
+      <p class="sub">{{ game.progress().done }} of {{ game.progress().total }} stamps</p>
 
       <div class="list">
         <button class="primary" type="button" (click)="game.closePause()">Resume</button>
+        <button class="secondary" type="button" (click)="game.openPassport()">Passport</button>
+        <button class="secondary" type="button" role="switch" [attr.aria-checked]="audio.soundOn()" (click)="audio.setSound(!audio.soundOn())">
+          Sound: {{ audio.soundOn() ? 'On' : 'Off' }}
+        </button>
         <button class="secondary" type="button" (click)="game.returnToStart()">
           Return to start
           <small>{{ startLabel }}</small>

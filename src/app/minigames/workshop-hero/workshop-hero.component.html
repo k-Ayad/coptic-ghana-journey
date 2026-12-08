@@ -1,0 +1,64 @@
+<div class="game">
+  <div class="top">
+    <p class="status" role="status" aria-live="polite">{{ status() }}</p>
+    <ol class="shelf" aria-label="Finished items">
+      @for (w of workshops; track w.id; let i = $index) {
+        <li [class.done]="placed()[i] === 4" [attr.aria-label]="w.finished.name + (placed()[i] === 4 ? ', finished' : ', not yet')">
+          <svg app-hero-icon [icon]="w.finished.icon"></svg>
+        </li>
+      }
+    </ol>
+    <p class="streak" [class.fast]="fast()" [attr.aria-label]="'Streak ' + streak()">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 4 5 5 5 10a5 5 0 01-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z" /></svg>
+      <b>{{ streak() }}</b>
+    </p>
+  </div>
+
+  <div class="bench">
+    @if (ending()) {
+      <div class="finale">
+        @for (w of workshops; track w.id) {
+          <figure>
+            <svg app-hero-icon [icon]="w.finished.icon"></svg>
+            <figcaption>{{ w.finished.name }}</figcaption>
+          </figure>
+        }
+      </div>
+    } @else {
+      @for (s of [serial()]; track s) {
+        <div #item class="item" [class.shake]="phase() === 'shake'" [class.fly]="phase() === 'fly'"
+             [style.--slide]="slideMs() + 'ms'" [style.--fly]="flyMs + 'ms'"
+             [style.--dx]="(flyTo()?.x ?? 0) + 'px'" [style.--dy]="(flyTo()?.y ?? 0) + 'px'">
+          <svg app-hero-icon [icon]="tools[current()].icon"></svg>
+          <span class="name">{{ tools[current()].name }}</span>
+        </div>
+      }
+      <ol class="queue" aria-label="Coming up">
+        @for (t of upNext(); track t) {
+          <li>
+            <svg app-hero-icon [icon]="tools[t].icon"></svg>
+            <span>{{ tools[t].name }}</span>
+          </li>
+        }
+      </ol>
+      <div class="belt" aria-hidden="true"></div>
+    }
+  </div>
+
+  <div #doors class="doors" role="group" aria-label="Workshops">
+    @for (w of workshops; track w.id; let i = $index) {
+      <button type="button" class="door" [class]="'door ' + w.id" [class.hint]="hint() === i"
+              [attr.aria-label]="w.name + ', ' + placed()[i] + ' of 4, key ' + w.keys[0].toUpperCase() + ' or ' + w.keys[1].toUpperCase()"
+              [disabled]="paused() || ending()"
+              (pointerdown)="onPointer(i, $event)" (click)="onClick(i, $event)">
+        <svg app-hero-icon [icon]="w.icon"></svg>
+        <span class="name">{{ w.name }}</span>
+        <span class="pips" aria-hidden="true">
+          @for (p of [0, 1, 2, 3]; track p) { <i [class.on]="p < placed()[i]"></i> }
+        </span>
+        <kbd>{{ w.keys[0] }} · {{ w.keys[1].toUpperCase() }}</kbd>
+        @if (badge()?.door === i) { <span class="plus" aria-hidden="true">+1</span> }
+      </button>
+    }
+  </div>
+</div>

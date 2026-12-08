@@ -21,10 +21,12 @@ import {
   WORLD_HEIGHT,
   WORLD_WIDTH,
 } from '../../core/geo/ghana-geo.generated';
-import { project } from '../../core/geo/projection';
+import { PX_PER_KM, project } from '../../core/geo/projection';
+import { churchAnchor } from '../../core/geo/church-anchor';
 import { isWalkable } from '../../core/geo/walkable';
 import { GameService } from '../../core/services/game.service';
 import { InputService } from '../../core/services/input.service';
+import { Church } from '../../core/models/church.model';
 import { SaveService } from '../../core/services/save.service';
 import { CharacterComponent } from '../character/character.component';
 import { ChurchMarkerComponent } from '../church-marker/church-marker.component';
@@ -82,7 +84,18 @@ export class WorldComponent implements AfterViewInit, OnDestroy {
   private readonly characterEl = viewChild.required('character', { read: ElementRef });
 
   // ---- Per-frame state (plain fields, not signals) ---------------------------
-  private readonly churchPoints = this.game.churches.map((c) => ({ id: c.id, p: project(c.position) }));
+  private readonly churchPoints = this.game.churches.map((c) => ({ id: c.id, p: churchAnchor(c) }));
+  private readonly anchorById = new Map(this.churchPoints.map((c) => [c.id, c.p]));
+  private readonly markerEls = new Map<string, Element>();
+  private readonly guideEl = viewChild.required<ElementRef<HTMLElement>>('guide');
+  private readonly guideArrow = viewChild.required<ElementRef<HTMLElement>>('guideArrow');
+  private readonly guideLabel = viewChild.required<ElementRef<HTMLElement>>('guideLabel');
+  private readonly guideArea = viewChild.required<ElementRef<HTMLElement>>('guideArea');
+  /** Where the guide arrow may sit (inside safe areas and clear of the HUD), px in the view. */
+  private area = { l: 0, t: 0, r: 1, b: 1 };
+  private guideShown = false;
+  private guideText = '';
+  private pulsedId: string | null = null;
   private readonly dir = { x: 0, y: 0 };
   private readonly cam = { x: 0, y: 0, zoom: 1 };
   private viewW = 1;
@@ -108,18 +121,51 @@ export class WorldComponent implements AfterViewInit, OnDestroy {
     this.resizeObserver = new ResizeObserver(() => {
       this.viewW = Math.max(1, el.clientWidth);
       this.viewH = Math.max(1, el.clientHeight);
+      this.measureGuideArea();
       if (!this.ready) {
         this.ready = true;
         this.snapCamera();
       }
     });
     this.resizeObserver.observe(el);
+    // Marker elements, in church order, so the loop can toggle classes directly.
+    el.querySelectorAll('.church-marker').forEach((m, i) => this.markerEls.set(this.game.churches[i].id, m));
     this.rafId = requestAnimationFrame(this.frame);
   }
 
   ngOnDestroy(): void {
     cancelAnimationFrame(this.rafId);
     this.resizeObserver?.disconnect();
+  }
+
+  // ---- Template handlers -----------------------------------------------------
+
+  /** Overview only: tapping a church marker opens a small popover. */
+  protected onMarkerTap(church: Church, e: MouseEvent): void {
+    if (!this.game.overview()) return;
+    e.stopPropagation();
+    const open = this.game.overviewPopover()?.churchId === church.id;
+    this.game.showOverviewPopover(open ? null : { churchId: church.id, x: e.clientX, y: e.clientY });
+  }
+
+  protected onMapTap(): void {
+    if (this.game.overviewPopover()) this.game.showOverviewPopover(null);
+  }
+
+  protected popoverChurch(): Church | null {
+    const id = this.game.overviewPopover()?.churchId;
+    return this.game.churches.find((c) => c.id === id) ?? null;
+  }
+
+  protected popoverLeft(x: number): number {
+    return Math.min(Math.max(x, 110), Math.max(110, this.viewW - 110));
+  }
+
+  protected stateOf(churchId: string): string {
+    const d = this.save.data();
+    const s = d.stamps[churchId];
+    if (s) return `Stamp earned · ${'★'.repeat(s.bestStars)}${'☆'.repeat(3 - s.bestStars)}`;
+    return d.visited.includes(churchId) ? 'Visited, game not played' : 'Not visited yet';
   }
 
   // ---- Loop ------------------------------------------------------------------
@@ -185,10 +231,25 @@ export class WorldComponent implements AfterViewInit, OnDestroy {
   private cameraTarget(): { x: number; y: number; zoom: number } {
     const showAll = this.game.overview() || this.game.screen() === 'menu';
     if (showAll) {
-      const zoom = Math.min(this.viewW / this.W, this.viewH / this.H);
-      return { x: this.W / 2, y: this.H / 2, zoom };
+      const full = Math.min(this.viewW / this.W, this.viewH / this.H);
+      const dest = this.game.overviewFocusDest() && this.game.screen() === 'playing' ? this.destPoint() : undefined;
+      if (dest) {
+        // Frame the player and the destination together.
+        const p = this.game.player;
+        const pad = GAME_CONFIG.overviewFocusPadding;
+        const bw = Math.abs(dest.x - p.x) + pad * 2;
+        const bh = Math.abs(dest.y - p.y) + pad * 2;
+        const zoom = Math.max(full, Math.min(GAME_CONFIG.walkZoom, this.viewW / bw, this.viewH / bh));
+        return { x: (dest.x + p.x) / 2, y: (dest.y + p.y) / 2, zoom };
+      }
+      return { x: this.W / 2, y: this.H / 2, zoom: full };
     }
     return { x: this.game.player.x, y: this.game.player.y - 30, zoom: GAME_CONFIG.walkZoom };
+  }
+
+  private destPoint(): { x: number; y: number } | undefined {
+    const id = this.save.data().destination;
+    return id ? this.anchorById.get(id) : undefined;
   }
 
   private updateCamera(dt: number): void {
@@ -240,6 +301,67 @@ export class WorldComponent implements AfterViewInit, OnDestroy {
 
     const p = this.game.player;
     this.playerEl().nativeElement.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`);
+    this.renderGuide();
+  }
+
+  /**
+   * Guide arrow (spec §9.1): direct DOM writes, no signals per frame.
+   * Off-screen destination → an arrow on the screen edge; on-screen → no arrow
+   * and the destination marker pulses instead.
+   */
+  private renderGuide(): void {
+    const id = this.save.data().destination;
+    const dest = id && this.game.screen() === 'playing' ? this.anchorById.get(id) : undefined;
+    let offScreen = false;
+    let pulse: string | null = null;
+
+    if (dest && id) {
+      const { x, y, zoom } = this.cam;
+      const sx = (dest.x - x) * zoom + this.viewW / 2;
+      const sy = (dest.y - y) * zoom + this.viewH / 2;
+      const a = this.area;
+      offScreen = sx < a.l || sx > a.r || sy < a.t || sy > a.b;
+      if (!offScreen) pulse = id;
+      else this.placeGuide(sx, sy, id, dest);
+    }
+
+    if (offScreen !== this.guideShown) {
+      this.guideShown = offScreen;
+      this.guideEl().nativeElement.classList.toggle('is-shown', offScreen);
+    }
+    if (pulse !== this.pulsedId) {
+      if (this.pulsedId) this.markerEls.get(this.pulsedId)?.classList.remove('is-destination');
+      if (pulse) this.markerEls.get(pulse)?.classList.add('is-destination');
+      this.pulsedId = pulse;
+    }
+  }
+
+  private placeGuide(sx: number, sy: number, id: string, dest: { x: number; y: number }): void {
+    const a = this.area;
+    const cx = this.viewW / 2;
+    const cy = this.viewH / 2;
+    const dx = sx - cx;
+    const dy = sy - cy;
+    // Walk from the view centre toward the target until we hit the allowed rectangle.
+    const tx = dx > 0 ? (a.r - cx) / dx : dx < 0 ? (a.l - cx) / dx : Infinity;
+    const ty = dy > 0 ? (a.b - cy) / dy : dy < 0 ? (a.t - cy) / dy : Infinity;
+    const t = Math.min(tx, ty, 1);
+    this.guideEl().nativeElement.style.transform = `translate3d(${(cx + dx * t).toFixed(1)}px, ${(cy + dy * t).toFixed(1)}px, 0)`;
+    this.guideArrow().nativeElement.style.transform = `rotate(${((Math.atan2(dy, dx) * 180) / Math.PI).toFixed(1)}deg)`;
+
+    const p = this.game.player;
+    const km = Math.hypot(dest.x - p.x, dest.y - p.y) / PX_PER_KM;
+    const text = `${this.game.churches.find((c) => c.id === id)?.shortName ?? ''} · ${km < 10 ? km.toFixed(1) : Math.round(km)} km`;
+    if (text !== this.guideText) {
+      this.guideText = text;
+      this.guideLabel().nativeElement.textContent = text;
+    }
+  }
+
+  private measureGuideArea(): void {
+    const host = this.host.nativeElement.getBoundingClientRect();
+    const r = this.guideArea().nativeElement.getBoundingClientRect();
+    this.area = { l: r.left - host.left, t: r.top - host.top, r: r.right - host.left, b: r.bottom - host.top };
   }
 
   private setWalking(walking: boolean): void {

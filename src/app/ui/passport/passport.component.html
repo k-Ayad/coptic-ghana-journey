@@ -1,0 +1,100 @@
+@if (game.passportOpen()) {
+  <section class="screen" appSheetFocus role="dialog" aria-modal="true" aria-labelledby="pp-title">
+    <div class="stripe"></div>
+    <header class="head">
+      <div>
+        <h2 id="pp-title">Ghana Passport</h2>
+        <p class="total"><span aria-hidden="true">★ {{ totalStars() }} / {{ maxStars }}</span><span class="sr">{{ totalStars() }} of {{ maxStars }} stars</span></p>
+      </div>
+      <button class="close" type="button" aria-label="Close passport" (click)="game.closePassport()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+      </button>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Passport sections">
+      @for (t of tabs; track t.id) {
+        <button type="button" role="tab" [attr.aria-selected]="tab() === t.id" (click)="tab.set(t.id)">{{ t.label }}</button>
+      }
+    </nav>
+
+    <div class="content">
+      @switch (tab()) {
+        @case ('stamps') {
+          <ul class="grid">
+            @for (r of stampRows(); track r.church.id) {
+              <li>
+                <button type="button" class="cell" [class.earned]="r.stamp" (click)="game.openPassportDetail(r.church.id)"
+                        [attr.aria-label]="label(r.church) + (r.stamp ? ', ' + r.stamp.bestStars + ' of 3 stars' : ', ' + r.status)">
+                  <span class="medal" [class.earned]="r.stamp">
+                    @if (r.stamp) { <app-stamp-art [icon]="r.church.stamp.icon" /> } @else { <b>{{ r.church.order }}</b> }
+                  </span>
+                  <span class="name">{{ r.church.saintName }}</span>
+                  @if (r.stamp) { <span class="stars" aria-hidden="true">{{ stars(r.stamp.bestStars) }}</span> }
+                  @else { <span class="status">{{ r.status }}</span> }
+                </button>
+              </li>
+            }
+          </ul>
+        }
+
+        @case ('journey') {
+          <ol class="road">
+            @for (m of road(); track m.id) {
+              <li [class.done]="m.done">
+                <span class="node">{{ m.number }}</span>
+                <span class="text">
+                  <strong>{{ m.name }}</strong>
+                  <small>{{ m.done ? 'Unlocked' : m.at + (m.at === 1 ? ' stamp' : ' stamps') }}</small>
+                  <span>{{ m.description }}</span>
+                </span>
+              </li>
+            }
+          </ol>
+        }
+
+        @case ('discovered') {
+          <div class="cards">
+            @for (d of discovered(); track d.label) {
+              <article class="count">
+                <h3>{{ d.label }}</h3>
+                <p class="big">{{ d.count }} <small>/ {{ d.total }}</small></p>
+                <div class="bar" role="img" [attr.aria-label]="d.count + ' of ' + d.total + ' discovered'"><span [style.width.%]="d.percent"></span></div>
+                <ul>
+                  @for (x of d.churches; track x.c.id) {
+                    <li [class.seen]="x.seen">{{ x.c.saintName }}</li>
+                  }
+                </ul>
+              </article>
+            }
+          </div>
+          <p class="extra">
+            <span>Cocoa pods: <b>{{ cocoaCount() }} / {{ cocoaTotal }}</b></span>
+            <span>Words heard: <b>{{ wordsHeard() }} / {{ game.churches.length }}</b></span>
+          </p>
+        }
+
+        @case ('words') {
+          <ul class="words">
+            @for (w of words(); track w.church.id) {
+              <li>
+                <span class="w">
+                  @if (w.known) { <strong>{{ w.church.word.text }}</strong><small>{{ w.church.word.meaning }}</small> }
+                  @else { <strong>???</strong><small>Visit {{ w.church.saintName }} to learn it</small> }
+                </span>
+                <span class="chip">{{ w.church.word.lang }}</span>
+                @if (w.known && w.church.word.audio) {
+                  <button type="button" class="sound" [attr.aria-label]="'Hear ' + w.church.word.text" (click)="play(w.church.word)">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Zm12 0q2 3 0 6" /></svg>
+                  </button>
+                }
+                @if (w.heard) { <span class="tick" aria-label="Heard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7" /></svg></span> }
+              </li>
+            }
+          </ul>
+        }
+      }
+    </div>
+  </section>
+}
+
+<app-stamp-detail />

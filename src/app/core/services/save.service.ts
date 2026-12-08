@@ -1,26 +1,37 @@
 import { Injectable, computed, signal } from '@angular/core';
 import { GAME_CONFIG } from '../config/game.config';
+import { CHURCHES } from '../data/churches.data';
+import { MILESTONES } from '../data/milestones.data';
 import { Point } from '../geo/projection';
+import { ServiceKind } from '../models/church.model';
+import {
+  AwardResult,
+  SaveData,
+  Stars,
+  awardStamp,
+  cleanName,
+  parseSave,
+  resetSave,
+} from '../models/save.model';
+
+export type { SaveData, StampRecord, Stars } from '../models/save.model';
+
+const SERVICE_KINDS: ServiceKind[] = [
+  'school',
+  'clinic',
+  'hospital',
+  'monastery',
+  'trainingCentre',
+  'deaconsSchool',
+  'sundaySchool',
+];
 
 /**
  * ONE versioned save for the whole game (no scattered localStorage keys).
- * Add fields here and bump GAME_CONFIG.storage.version + migrate() when the
- * shape changes.
+ * Shape, migration and stamp logic are pure functions in models/save.model.ts;
+ * this service holds the signal and talks to localStorage.
+ * Bump GAME_CONFIG.storage.version + migrate() when the shape changes.
  */
-export interface SaveData {
-  version: number;
-  /** Last player position in world px, or null before the first walk. */
-  player: Point | null;
-  /** Ids of churches the player has visited. */
-  visited: string[];
-}
-
-const fresh = (): SaveData => ({
-  version: GAME_CONFIG.storage.version,
-  player: null,
-  visited: [],
-});
-
 @Injectable({ providedIn: 'root' })
 export class SaveService {
   private readonly key = GAME_CONFIG.storage.key;
@@ -32,6 +43,26 @@ export class SaveService {
   readonly hasProgress = computed(() => {
     const d = this._data();
     return d.player !== null || d.visited.length > 0;
+  });
+
+  // ---- Derived (spec §5) ---------------------------------------------------
+  readonly stampCount = computed(() => Object.keys(this._data().stamps).length);
+  readonly totalStars = computed(() =>
+    Object.values(this._data().stamps).reduce((sum, s) => sum + s.bestStars, 0)
+  );
+  /** Per ServiceKind: visited churches that have it, out of all churches that have it. */
+  readonly discovered = computed(() => {
+    const visited = this.visited();
+    const out = {} as Record<ServiceKind, { count: number; total: number }>;
+    for (const kind of SERVICE_KINDS) {
+      const having = CHURCHES.filter((c) => c.services.includes(kind));
+      out[kind] = { count: having.filter((c) => visited.has(c.id)).length, total: having.length };
+    }
+    return out;
+  });
+  readonly unlockedMilestones = computed(() => {
+    const n = this.stampCount();
+    return MILESTONES.filter((m) => n >= m.at);
   });
 
   constructor() {
@@ -46,9 +77,41 @@ export class SaveService {
   /** Returns true the first time a church is visited. */
   markVisited(churchId: string): boolean {
     if (this.visited().has(churchId)) return false;
-    this._data.update((d) => ({ ...d, visited: [...d.visited, churchId] }));
-    this.persist();
+    this.update((d) => ({ ...d, visited: [...d.visited, churchId] }));
     return true;
+  }
+
+  /** Award (or replay) a stamp. Persists immediately. */
+  awardStamp(churchId: string, stars: Stars, now = Date.now()): AwardResult {
+    const { data, result } = awardStamp(this._data(), churchId, stars, now);
+    this._data.set(data);
+    this.persist();
+    return result;
+  }
+
+  markWordHeard(wordId: string): void {
+    this.addTo('wordsHeard', wordId);
+  }
+  collectPod(podId: string): void {
+    this.addTo('cocoa', podId);
+  }
+  markMilestoneSeen(milestoneId: string): void {
+    this.addTo('milestonesSeen', milestoneId);
+  }
+  markArrivalSeen(churchId: string): void {
+    this.addTo('arrivalSeen', churchId);
+  }
+  setDestination(churchId: string | null): void {
+    this.update((d) => ({ ...d, destination: churchId }));
+  }
+  setPlayerName(name: string): void {
+    this.update((d) => ({ ...d, playerName: cleanName(name) }));
+  }
+  setEndingSeen(): void {
+    this.update((d) => ({ ...d, endingSeen: true }));
+  }
+  setSound(on: boolean): void {
+    this.update((d) => ({ ...d, settings: { ...d.settings, sound: on } }));
   }
 
   /** Called every frame while walking — writes to storage only every so often. */
@@ -61,8 +124,19 @@ export class SaveService {
     }
   }
 
+  /** Clears everything except settings. */
   reset(): void {
-    this._data.set(fresh());
+    this._data.update(resetSave);
+    this.persist();
+  }
+
+  private addTo(field: 'wordsHeard' | 'cocoa' | 'milestonesSeen' | 'arrivalSeen', id: string): void {
+    if (this._data()[field].includes(id)) return;
+    this.update((d) => ({ ...d, [field]: [...d[field], id] }));
+  }
+
+  private update(fn: (d: SaveData) => SaveData): void {
+    this._data.update(fn);
     this.persist();
   }
 
@@ -70,29 +144,15 @@ export class SaveService {
     try {
       localStorage.setItem(this.key, JSON.stringify(this._data()));
     } catch {
-      /* storage full or blocked (private mode) — the game still works */
+      /* storage full or blocked (private mode) — the game still works in memory */
     }
   }
 
   private load(): SaveData {
     try {
-      const raw = localStorage.getItem(this.key);
-      if (!raw) return fresh();
-      return this.migrate(JSON.parse(raw));
+      return parseSave(localStorage.getItem(this.key));
     } catch {
-      return fresh();
+      return parseSave(null); // localStorage itself threw
     }
-  }
-
-  private migrate(data: Partial<SaveData>): SaveData {
-    if (data?.version !== GAME_CONFIG.storage.version) {
-      // Future: transform older versions here instead of discarding them.
-      return fresh();
-    }
-    return {
-      ...fresh(),
-      ...data,
-      visited: Array.isArray(data.visited) ? data.visited : [],
-    };
   }
 }

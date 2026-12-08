@@ -9,6 +9,8 @@
 }
 
 :host:active { cursor: grabbing; }
+// While something covers the map (overview, sheets) taps must reach the map and the UI.
+:host(.is-locked) { pointer-events: none; }
 
 .base {
   position: absolute;

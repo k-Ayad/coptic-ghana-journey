@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { project } from '../../core/geo/projection';
+import { churchAnchor } from '../../core/geo/church-anchor';
 import { Church } from '../../core/models/church.model';
 
 /**
@@ -24,7 +24,7 @@ export class ChurchMarkerComponent {
   readonly near = input(false);
 
   protected readonly transform = computed(() => {
-    const p = project(this.church().position);
+    const p = churchAnchor(this.church());
     return `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`;
   });
 

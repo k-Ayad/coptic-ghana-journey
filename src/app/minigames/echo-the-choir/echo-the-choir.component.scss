@@ -1,0 +1,105 @@
+@use '../../../theme' as *;
+
+:host {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: $sand;
+  color: $ink;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.game {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  gap: 8px;
+  padding: 10px 16px 16px;
+}
+
+.rounds {
+  list-style: none;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  li {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 13px;
+    font-weight: 800;
+    color: $ink-soft;
+    border: 2px dashed rgba($maroon, 0.4);
+    &.now { border: 2px solid $maroon; color: $maroon; background: #fff; }
+    &.done { background: $maroon; border-color: $gold; color: $gold-light; }
+  }
+}
+
+.choir {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  .stage { fill: rgba($maroon, 0.25); }
+  .robe { fill: $maroon; }
+  .collar { fill: $ivory; }
+  .head { fill: #8a5a3c; }
+  .mouth { fill: #3b1a12; transition: ry 90ms; }
+}
+
+.label { text-align: center; font-size: 17px; font-weight: 800; color: $maroon; min-height: 26px; }
+
+.pads { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+.pad {
+  @include tap;
+  min-height: 132px;
+  border-radius: 20px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 4px;
+  color: #fff;
+  border: 3px solid rgba(0, 0, 0, 0.18);
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.22);
+  touch-action: none;
+  svg { width: 44px; height: 44px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .name { font-size: 14px; font-weight: 800; }
+  kbd { font: 800 13px/1 inherit; opacity: 0.85; padding: 2px 7px; border-radius: 6px; border: 1.5px solid currentColor; }
+  &.cymbals { background: $gold; color: $ink; }
+  &.triangle { background: $maroon; }
+  &.drum { background: $ghana-green; }
+  &:disabled { opacity: 1; }
+  // Lit = brighter, bigger, and a white ring (shape change, not colour alone).
+  &.lit { transform: scale(1.06); filter: brightness(1.3); box-shadow: 0 0 0 5px #fff, 0 0 26px rgba(255, 255, 255, 0.8); }
+  &.hint:not(.lit) { box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.55); animation: glow 1s ease-in-out infinite; }
+  &.shake { animation: shake 360ms; }
+}
+
+@keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+@keyframes glow { 50% { filter: brightness(1.18); } }
+
+// ---- Landscape (640 x 360): choir on the left, pads on the right 60% ---------
+:host-context(.l) .game {
+  grid-template-columns: 40% 1fr;
+  grid-template-rows: auto auto 1fr;
+  gap: 6px 14px;
+  padding: 10px 16px;
+  .rounds { grid-column: 2; grid-row: 1; }
+  .choir { grid-column: 1; grid-row: 1 / 4; align-self: center; height: auto; }
+  .label { grid-column: 2; grid-row: 2; }
+  .pads { grid-column: 2; grid-row: 3; align-self: center; }
+  .pad { min-height: 120px; svg { width: 38px; height: 38px; } }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pad.shake { animation: fade 360ms; }
+  .pad.hint:not(.lit) { animation: none; }
+  .pad.lit { transform: none; }
+  .mouth { transition: none; }
+}
+@keyframes fade { 50% { opacity: 0.45; } }

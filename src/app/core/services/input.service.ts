@@ -69,6 +69,8 @@ export class InputService {
     if (target?.closest('input, textarea, [contenteditable]')) return;
 
     const key = e.key.toLowerCase();
+    // Holding Esc / E must not toggle layers or re-fire interact.
+    if (e.repeat && (key === 'escape' || key === 'e' || key === 'enter')) return;
     if (MOVE_KEYS[key]) {
       e.preventDefault();
       this.pressed.add(key);

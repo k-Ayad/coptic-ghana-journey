@@ -29,8 +29,14 @@ export const GAME_CONFIG = {
     position: { lat: 5.6052, lon: -0.1668 } satisfies LatLon,
   },
 
+  /** Overview framed on player + destination: world px of space around the two. */
+  overviewFocusPadding: 260,
+
+  /** Cocoa pods hidden around the map (spec §9.4). */
+  cocoaPodCount: 12,
+
   storage: {
     key: 'coptic-ghana-journey',
-    version: 1,
+    version: 2,
   },
 } as const;

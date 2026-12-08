@@ -1,4 +1,5 @@
 import { CHURCHES } from '../data/churches.data';
+import { churchAnchor } from './church-anchor';
 import { CITIES } from '../data/cities.data';
 import { WORLD_HEIGHT, WORLD_WIDTH } from './ghana-geo.generated';
 import { project } from './projection';
@@ -33,7 +34,7 @@ function mulberry32(seed: number) {
  */
 export function generateDecor(cell = 190, seed = 288): Decor[] {
   const rand = mulberry32(seed);
-  const keepClear = [...CHURCHES.map((c) => project(c.position)), ...CITIES.map((c) => project(c.position))];
+  const keepClear = [...CHURCHES.map((c) => churchAnchor(c)), ...CITIES.map((c) => project(c.position))];
   const clear2 = 110 ** 2;
   const items: Decor[] = [];
 

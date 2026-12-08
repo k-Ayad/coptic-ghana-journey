@@ -1,0 +1,104 @@
+@use '../../../theme' as *;
+
+:host { display: block; }
+
+.screen {
+  position: absolute;
+  inset: 0;
+  background: $maroon;
+  color: $ivory;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: calc(env(safe-area-inset-top) + 18px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 18px) calc(env(safe-area-inset-left) + 16px);
+  animation: fade 220ms ease-out;
+}
+.stripe { position: absolute; inset: 0 0 auto; height: 6px; background: $ghana-stripe; }
+
+.col { max-width: 420px; margin: 0 auto; display: grid; gap: 14px; justify-items: center; }
+.left, .right { width: 100%; display: grid; gap: 12px; justify-items: center; }
+
+.eyebrow { font-size: 13px; font-weight: 800; color: $gold-light; text-align: center; }
+
+.stamp {
+  width: 170px;
+  height: 170px;
+  border-radius: 50%;
+  border: 5px solid $gold-light;
+  transform: rotate(-8deg);
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 2px;
+  color: $gold-light;
+  .icon { width: 58px; height: 58px; }
+  .saint { font-family: $font-display; font-weight: 700; font-size: 15px; color: $gold-light; }
+  .city { font-size: 11.5px; font-weight: 800; color: rgba($ivory, 0.8); letter-spacing: 0.06em; }
+  &.press { animation: press 350ms ease-out; }
+}
+
+.stars {
+  display: flex;
+  gap: 6px;
+  svg { width: 34px; height: 34px; fill: none; stroke: $gold-light; stroke-width: 1.8; stroke-linejoin: round; &.on { fill: $gold-light; } }
+}
+.newbest { padding: 3px 12px; border-radius: 999px; background: $gold-light; color: $maroon-dark; font-size: 13px; font-weight: 800; }
+
+.card {
+  width: 100%;
+  padding: 11px 13px;
+  border-radius: 14px;
+  background: rgba($ivory, 0.1);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  h3 { font-size: 12.5px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: $gold-light; }
+  p { font-size: 14.5px; line-height: 1.45; margin-top: 2px; }
+  strong { font-size: 16.5px; }
+  > div { flex: 1; min-width: 0; }
+  &:not(.adinkra):not(.word) { display: block; }
+}
+.art { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 2px dashed rgba($ivory, 0.5); }
+.card img { flex: none; border-radius: 8px; background: rgba($ivory, 0.9); }
+.discovered { width: 100%; font-size: 13.5px; font-weight: 700; color: $gold-light; text-align: center; }
+
+.sound {
+  @include tap;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: $ghana-green;
+  display: grid;
+  place-items: center;
+  svg { width: 22px; height: 22px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+}
+
+.actions { width: 100%; display: grid; gap: 6px; margin-top: 4px; }
+.primary {
+  @include tap;
+  min-height: 52px;
+  border-radius: 16px;
+  background: $ivory;
+  color: $maroon;
+  font-size: 16.5px;
+  font-weight: 800;
+  padding: 0 16px;
+  &:focus-visible { outline-color: $gold-light; }
+}
+.again { @include tap; min-height: 46px; color: $ivory; font-weight: 800; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; &:focus-visible { outline-color: $gold-light; } }
+
+@keyframes press { from { transform: rotate(-8deg) scale(1.4); opacity: 0; } }
+@keyframes fade { from { opacity: 0; } }
+
+// Landscape: stamp and stars on the left, cards and buttons on the right.
+@media (orientation: landscape) and (max-height: 500px) {
+  .col { max-width: 860px; grid-template-columns: 240px 1fr; align-items: start; gap: 20px; }
+  .left { position: sticky; top: 0; align-content: center; }
+  .stamp { width: 150px; height: 150px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stamp.press { animation: fade 350ms; transform: rotate(-8deg); }
+  .screen { animation: none; }
+}

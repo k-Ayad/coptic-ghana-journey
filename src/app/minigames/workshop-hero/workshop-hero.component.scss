@@ -1,0 +1,153 @@
+@use '../../../theme' as *;
+
+:host {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: $sand;
+  color: $ink;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+:host(.paused) * { animation-play-state: paused !important; }
+
+svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+.game {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto 1fr 45%;
+  gap: 8px;
+  padding: 8px 12px 12px;
+}
+
+.top {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+}
+.status { font-size: 14px; font-weight: 800; color: $maroon; }
+.shelf {
+  list-style: none;
+  display: flex;
+  gap: 6px;
+  li {
+    width: 34px; height: 34px; padding: 5px; border-radius: 8px;
+    border: 2px dashed rgba($maroon, 0.4); color: rgba($maroon, 0.35);
+    svg { width: 100%; height: 100%; }
+    &.done { border: 2px solid $gold; background: $maroon; color: $gold-light; animation: pop 400ms; }
+  }
+}
+.streak {
+  display: flex; align-items: center; gap: 3px; min-width: 44px; justify-content: center;
+  padding: 4px 8px; border-radius: 999px; background: #fff; border: 2px solid rgba($maroon, 0.25);
+  font-weight: 800; color: $ink-soft;
+  svg { width: 18px; height: 18px; }
+  &.fast { border-color: $gold; color: $maroon; svg { fill: $gold; } }
+}
+
+// ---- Bench -------------------------------------------------------------------
+.bench {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 18px;
+  background: rgba($maroon, 0.06);
+}
+.belt {
+  position: absolute; left: 0; right: 0; bottom: 22%; height: 14px;
+  background: repeating-linear-gradient(90deg, #8a5a3c 0 18px, #7a4d33 18px 20px);
+  border-top: 3px solid $maroon-dark;
+  z-index: 0;
+}
+.item {
+  position: relative; z-index: 1;
+  width: 168px; padding: 10px 8px 8px; border-radius: 18px;
+  display: grid; justify-items: center; gap: 4px;
+  background: $ivory; border: 3px solid $gold; box-shadow: $shadow-sm;
+  animation: slide var(--slide, 500ms) ease-out both;
+  svg { width: 96px; height: 96px; color: $maroon; stroke-width: 1.4; }
+  .name { font-size: 16px; font-weight: 800; text-align: center; }
+  &.shake { animation: shake var(--shake, 420ms); }
+  &.fly { animation: fly var(--fly, 380ms) ease-in forwards; }
+}
+.queue {
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+  list-style: none; display: grid; gap: 8px; z-index: 1;
+  li {
+    width: 76px; padding: 6px 4px; border-radius: 12px; display: grid; justify-items: center; gap: 2px;
+    background: rgba(255, 255, 255, 0.7); border: 2px solid rgba($maroon, 0.25); font-size: 11px; font-weight: 700; text-align: center;
+    span { overflow-wrap: anywhere; }
+  }
+  svg { width: 36px; height: 36px; color: $ink-soft; }
+}
+.finale {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 12px; animation: pop 500ms;
+  figure {
+    display: grid; justify-items: center; gap: 4px; padding: 10px; border-radius: 16px;
+    background: $ivory; border: 3px solid $gold; font-weight: 800; font-size: 14px;
+    svg { width: 64px; height: 64px; color: $maroon; }
+  }
+}
+
+// ---- Doors -------------------------------------------------------------------
+.doors { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 10px; min-height: 0; }
+.door {
+  @include tap;
+  position: relative;
+  display: grid; place-items: center; align-content: center; gap: 3px;
+  border-radius: 20px; color: #fff; border: 3px solid rgba(0, 0, 0, 0.18);
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.22); touch-action: none;
+  svg { width: 46px; height: 46px; }
+  .name { font-size: 17px; font-weight: 800; }
+  kbd { font: 700 11px/1 inherit; opacity: 0.85; padding: 2px 6px; border-radius: 6px; border: 1.5px solid currentColor; }
+  &.sewing { background: $maroon; }
+  &.carpentry { background: $gold; color: $ink; }
+  &.computers { background: $ghana-green; }
+  &.first-aid { background: #8c1f2f; }
+  &:disabled { opacity: 1; }
+  &:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.22); }
+  // Assist: the right door pulses with a white ring.
+  &.hint { box-shadow: 0 0 0 5px #fff, 0 0 24px rgba(255, 255, 255, 0.9); animation: glow 500ms ease-in-out 2; }
+}
+.pips { display: flex; gap: 5px; i { width: 11px; height: 11px; border-radius: 3px; border: 2px solid currentColor; opacity: 0.6; &.on { background: currentColor; opacity: 1; } } }
+.plus {
+  position: absolute; top: 6px; right: 10px; padding: 1px 8px; border-radius: 999px;
+  background: #fff; color: $maroon; font-weight: 900; font-size: 15px; animation: rise 800ms ease-out forwards;
+}
+
+@keyframes slide { from { transform: translateX(-140%); } to { transform: none; } }
+@keyframes shake { 20%, 60% { transform: translateX(-9px); } 40%, 80% { transform: translateX(9px); } }
+@keyframes fly { to { transform: translate(var(--dx, 0), var(--dy, 0)) scale(0.2); opacity: 0.3; } }
+@keyframes pop { 50% { transform: scale(1.12); } }
+@keyframes glow { 50% { filter: brightness(1.25); } }
+@keyframes rise { to { transform: translateY(-16px); opacity: 0; } }
+
+// ---- Landscape (640 x 360): bench left, doors 2 x 2 right ----------------------
+:host-context(.l) .game {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto 1fr;
+  gap: 6px 12px;
+  padding: 8px 12px;
+  .top { grid-column: 1; grid-row: 1; }
+  .bench { grid-column: 1; grid-row: 2; }
+  .doors { grid-column: 2; grid-row: 1 / 3; }
+  .item { width: 140px; svg { width: 72px; height: 72px; } }
+  .queue li { width: 72px; padding: 6px 2px; font-size: 10px; svg { width: 28px; height: 28px; } }
+  .status { font-size: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item { animation: fade var(--slide, 500ms) both; &.shake { animation: fade 420ms; } &.fly { animation: fade var(--fly, 380ms) forwards; } }
+  .door.hint { animation: none; }
+  .plus { animation: fade 800ms forwards; }
+  .shelf li.done, .finale { animation: none; }
+}
+@keyframes fade { from { opacity: 0; } 50% { opacity: 0.5; } to { opacity: 1; } }

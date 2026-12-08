@@ -172,3 +172,11 @@ kbd {
   .hint { margin-right: auto; margin-left: auto; }
   .toast { top: calc(max(12px, env(safe-area-inset-top)) + 4px); }
 }
+
+// Narrow phones (≤ 400px): keep progress card + 3 buttons on one row.
+@media (max-width: 400px) {
+  .actions { gap: 6px; }
+  .icon-btn { width: 44px; height: 44px; }
+  .progress-card { padding-right: 10px; }
+  .progress-text { min-width: 88px; }
+}

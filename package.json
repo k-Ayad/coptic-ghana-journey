@@ -6,7 +6,10 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "geo": "node tools/build-geo.mjs"
+    "geo": "node tools/build-geo.mjs",
+    "check:churches": "node tools/run-ts.mjs tools/church-checks.ts",
+    "check:save": "node tools/run-ts.mjs tools/save-checks.ts",
+    "check:oware": "node tools/run-ts.mjs tools/oware-checks.ts"
   },
   "private": true,
   "dependencies": {

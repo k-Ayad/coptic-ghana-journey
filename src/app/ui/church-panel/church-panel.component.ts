@@ -9,6 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { GameService } from '../../core/services/game.service';
+import { SaveService } from '../../core/services/save.service';
 
 type Tab = 'about' | 'game' | 'video';
 
@@ -22,15 +23,21 @@ type Tab = 'about' | 'game' | 'video';
 export class ChurchPanelComponent {
   protected readonly game = inject(GameService);
   protected readonly church = this.game.openChurch;
+  private readonly save = inject(SaveService);
   protected readonly tab = signal<Tab>('about');
+  /** Best stars for the open church (0 = no stamp yet). */
+  protected readonly best = computed(() => {
+    const c = this.church();
+    return c ? this.save.data().stamps[c.id]?.bestStars ?? 0 : 0;
+  });
+  protected readonly bestText = computed(() => '★'.repeat(this.best()) + '☆'.repeat(3 - this.best()));
   private readonly closeBtn = viewChild<ElementRef<HTMLButtonElement>>('closeBtn');
 
   protected readonly tabs = computed(() => {
     const c = this.church();
     if (!c) return [];
     const tabs: { id: Tab; label: string }[] = [{ id: 'about', label: 'About' }];
-    if (c.content.game) tabs.push({ id: 'game', label: 'Mini-game' });
-    if (c.content.video) tabs.push({ id: 'video', label: 'Video' });
+    tabs.push({ id: 'game', label: 'Mini-game' }, { id: 'video', label: 'Video' });
     return tabs;
   });
 

@@ -1,0 +1,43 @@
+<div class="game">
+  <ol class="rounds" [attr.aria-label]="'Round ' + round() + ' of ' + dots.length">
+    @for (d of dots; track d) {
+      <li [class.done]="d < round() || phase() === 'finale' || phase() === 'done'" [class.now]="d === round()">
+        {{ d }}
+      </li>
+    }
+  </ol>
+
+  <svg class="choir" viewBox="0 0 240 130" aria-hidden="true" [class.singing]="lit() >= 0">
+    <rect x="10" y="104" width="220" height="10" rx="5" class="stage" />
+    @for (x of [40, 80, 120, 160, 200]; track x) {
+      <g [attr.transform]="'translate(' + x + ' 0)'">
+        <path d="M-15 104 Q-15 62 0 58 Q15 62 15 104Z" class="robe" />
+        <path d="M-6 60 L0 70 L6 60Z" class="collar" />
+        <circle cy="46" r="11" class="head" />
+        <ellipse cy="50" rx="3.4" [attr.ry]="lit() >= 0 ? 3 : 1.2" class="mouth" />
+      </g>
+    }
+  </svg>
+
+  <p class="label" role="status" aria-live="polite">{{ label() }}</p>
+
+  <div class="pads">
+    @for (p of pads; track p.voice; let i = $index) {
+      <button type="button" class="pad" [class]="'pad ' + p.voice"
+              [class.lit]="lit() === i" [class.shake]="shake() === i" [class.hint]="hint() === i"
+              [attr.aria-label]="p.name + ', key ' + p.key"
+              [disabled]="paused()"
+              (pointerdown)="onPointer(i, $event)" (click)="onClick(i, $event)">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          @switch (p.voice) {
+            @case ('cymbals') { <circle cx="8" cy="15" r="6.5" /><circle cx="16" cy="9" r="6.5" /> }
+            @case ('triangle') { <path d="M12 3.5 21.5 20h-19Z" /> }
+            @default { <ellipse cx="12" cy="7.5" rx="9" ry="3" /><path d="M3 7.5v9c0 1.7 4 3 9 3s9-1.3 9-3v-9M9 10.5v9M15 10.5v9" /> }
+          }
+        </svg>
+        <span class="name">{{ p.name }}</span>
+        <kbd>{{ p.key }}</kbd>
+      </button>
+    }
+  </div>
+</div>

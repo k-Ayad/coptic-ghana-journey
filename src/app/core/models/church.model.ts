@@ -1,30 +1,101 @@
 import { LatLon } from '../geo/projection';
 
-/**
- * What a church offers when visited. Each church can have any mix —
- * the panel shows only the tabs that exist.
- */
-export interface ChurchContent {
-  about: {
-    summary: string;
-    paragraphs: string[];
-    facts: { label: string; value: string }[];
-  };
-  /** Mini-game id (games are added later). */
-  game?: { id: string; title: string; description: string };
-  /** Video (added later). */
-  video?: { title: string; url?: string };
+export type Lang = 'Twi' | 'Ga' | 'Ewe';
+
+export type ServiceKind =
+  | 'school'
+  | 'clinic'
+  | 'hospital'
+  | 'monastery'
+  | 'trainingCentre'
+  | 'deaconsSchool'
+  | 'sundaySchool';
+
+export type StampIcon =
+  | 'lion'
+  | 'shield'
+  | 'keys'
+  | 'oware'
+  | 'canoe'
+  | 'raven'
+  | 'scroll'
+  | 'redcross'
+  | 'basket';
+
+/** Defined here (not in minigames/) so core/ never imports from a feature folder. */
+export type MiniGameId =
+  | 'echo-the-choir'
+  | 'workshop-hero'
+  | 'fishers-of-men'
+  | 'oware'
+  | 'across-the-volta'
+  | 'ravens-bread'
+  | 'matthews-table'
+  | 'raise-the-hospital'
+  | 'antonys-basket';
+
+export interface LocalWord {
+  id: string;
+  text: string;
+  meaning: string;
+  lang: Lang;
+  /** e.g. 'audio/words/akwaaba.mp3' (file in public/). Set only when the file exists. */
+  audio?: string;
+  confirm?: boolean;
+}
+
+export interface Adinkra {
+  id: string;
+  name: string;
+  meaning: string;
+  /** e.g. 'adinkra/gye-nyame.svg' (file in public/). */
+  art?: string;
+  confirm?: boolean;
+}
+
+export interface ChurchGame {
+  id: MiniGameId;
+  title: string;
+  genre: string;
+  pitch: string;
+  steps: [string, string, string];
+  /** e.g. 'Tap · 3 pads' */
+  controls: string;
 }
 
 export interface Church {
+  /** kebab-case, unique, stable (saves store it). */
   id: string;
+  /** 1..9, the banner numbering; used for "Next church". */
+  order: number;
   name: string;
-  /** Short name for the map label. */
+  /** Map label, ≤ 14 chars. */
   shortName: string;
+  /** e.g. "St. Peter" (stamp, cards). */
+  saintName: string;
   city: string;
+  /** e.g. "the first church". */
+  area?: string;
   region: string;
+  /** Real or approximate; see positionConfirmed. */
   position: LatLon;
-  /** Placeholder content that must be replaced before release. */
+  /** false → listed in docs/CONTENT-TODO.md. */
+  positionConfirmed: boolean;
+  /** World px, visual separation only. Never change `position` for this. */
+  mapNudge?: { dx: number; dy: number };
   isDemo?: boolean;
-  content: ChurchContent;
+  services: ServiceKind[];
+  /** Chips from the parish banner, display text. */
+  here: string[];
+  arrivalLine: string;
+  about: { paragraphs: string[]; facts: { label: string; value: string }[] };
+  saintLesson: string;
+  /** The "Did you know?" line. */
+  ghanaLink: string;
+  word: LocalWord;
+  adinkra: Adinkra;
+  stamp: { label: string; icon: StampIcon };
+  game: ChurchGame;
+  /** e.g. 'images/st-mark.jpg' (file in public/); render only if set. */
+  photo?: string;
 }

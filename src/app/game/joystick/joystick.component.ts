@@ -23,6 +23,7 @@ import { InputService } from '../../core/services/input.service';
   selector: 'app-joystick',
   template: `<div #base class="base" aria-hidden="true"><div #knob class="knob"></div></div>`,
   styleUrl: './joystick.component.scss',
+  host: { '[class.is-locked]': 'game.movementLocked()' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class JoystickComponent implements AfterViewInit, OnDestroy {

@@ -28,3 +28,12 @@ h2 { font-family: $font-display; color: $maroon; font-size: 24px; text-align: ce
   background: rgba($danger, 0.05);
   margin-top: 6px;
 }
+
+// Short landscape side panel: tighter list so most of it fits without scrolling.
+@media (orientation: landscape) and (max-height: 500px) {
+  .sheet { padding-top: 18px; padding-bottom: 12px; }
+  h2 { font-size: 21px; }
+  .list { gap: 6px; margin-top: 10px; }
+  .primary, .secondary, .danger { min-height: 44px; }
+  .danger { margin-top: 2px; }
+}

@@ -1,0 +1,62 @@
+<div class="game">
+  <section class="side them" aria-label="Your classmate">
+    <svg class="avatar" viewBox="0 0 48 48" aria-hidden="true">
+      <circle cx="24" cy="24" r="22" class="bg" />
+      <circle cx="24" cy="20" r="9" class="face" />
+      <path d="M8 42c2-10 9-14 16-14s14 4 16 14z" class="shirt" />
+      <path d="M19 28l5 6 5-6z" class="collar" />
+    </svg>
+    <div class="who"><b>Classmate</b><span>moves {{ moves()[1] }} / {{ maxMoves }}</span></div>
+    <p class="store" [attr.aria-label]="'Classmate captured ' + stores()[1]"><b>{{ stores()[1] }}</b><small>captured</small></p>
+  </section>
+
+  <div #board class="board" role="group" aria-label="Oware board">
+    <div class="row top">
+      @for (p of topRow; track p) {
+        <button type="button" class="pit theirs" [attr.data-pit]="p" tabindex="-1"
+                [class.active]="active() === p" [class.shake]="shake() === p"
+                [attr.aria-label]="'Classmate pit, ' + shown()[p] + ' seeds'"
+                [disabled]="paused()" (pointerdown)="onPointer(p, $event)" (click)="onClick(p, $event)">
+          <span class="seeds" aria-hidden="true">@for (i of range(shown()[p]); track i) { <i></i> }</span>
+          <b class="n">{{ shown()[p] }}</b>
+        </button>
+      }
+    </div>
+    <div class="row bottom">
+      @for (p of bottomRow; track p) {
+        <button type="button" class="pit mine" [attr.data-pit]="p"
+                [class.can]="canTap(p)" [class.active]="active() === p" [class.shake]="shake() === p"
+                [attr.aria-label]="'Your pit ' + (p + 1) + ', ' + shown()[p] + ' seeds, key ' + (p + 1)"
+                [disabled]="paused()" (pointerdown)="onPointer(p, $event)" (click)="onClick(p, $event)">
+          <span class="seeds" aria-hidden="true">@for (i of range(shown()[p]); track i) { <i></i> }</span>
+          <b class="n">{{ shown()[p] }}</b>
+          <kbd aria-hidden="true">{{ p + 1 }}</kbd>
+        </button>
+      }
+    </div>
+    @for (f of flights(); track f.pit) {
+      <span class="flight" aria-hidden="true" [style.left.px]="f.x" [style.top.px]="f.y" [style.--dx]="f.dx + 'px'" [style.--dy]="f.dy + 'px'">{{ f.n }}</span>
+    }
+  </div>
+
+  <section class="side you" aria-label="You">
+    <svg class="avatar" viewBox="0 0 48 48" aria-hidden="true">
+      <circle cx="24" cy="24" r="22" class="bg" />
+      <circle cx="24" cy="20" r="9" class="face" />
+      <path d="M8 42c2-10 9-14 16-14s14 4 16 14z" class="shirt" />
+      <path d="M19 28l5 6 5-6z" class="collar" />
+    </svg>
+    <div class="who"><b>You</b><span>moves {{ moves()[0] }} / {{ maxMoves }}</span></div>
+    <p class="store" [attr.aria-label]="'You captured ' + stores()[0]"><b>{{ stores()[0] }}</b><small>captured</small></p>
+  </section>
+
+  <p class="label" role="status" aria-live="polite">{{ label() }}</p>
+
+  @if (end(); as e) {
+    <div class="end" role="status">
+      <p class="tally">You captured <b>{{ e.you }}</b>, your classmate captured <b>{{ e.them }}</b></p>
+      <p class="small">Seeds left on the board count for the side they sit on.</p>
+      @if (e.stage === 2) { <p class="line">{{ line }}</p> }
+    </div>
+  }
+</div>

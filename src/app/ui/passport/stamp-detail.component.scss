@@ -1,0 +1,69 @@
+@use '../../../theme' as *;
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.stripe { position: absolute; inset: 0 0 auto; height: 5px; background: $ghana-stripe; }
+.close {
+  @include tap;
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 1;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba($maroon, 0.08);
+  display: grid;
+  place-items: center;
+  svg { width: 20px; height: 20px; fill: none; stroke: $maroon; stroke-width: 2.4; stroke-linecap: round; }
+}
+.medal {
+  width: 84px;
+  flex: none;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 2px dashed rgba($maroon, 0.35);
+  color: $ink-soft;
+  b { font-family: $font-display; font-size: 28px; font-weight: 700; }
+  &.earned {
+    border: 4px solid $gold;
+    background: $maroon;
+    color: $gold-light;
+    transform: rotate(-6deg);
+    app-stamp-art { width: 58%; height: 58%; }
+  }
+}
+.sound {
+  @include tap;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: $ghana-green;
+  display: inline-grid;
+  place-items: center;
+  vertical-align: middle;
+  svg { width: 22px; height: 22px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+}
+
+// ---- Stamp detail sheet ----------------------------------------------------------
+.scrim {
+  @include sheet;
+  & { z-index: 35; }
+}
+.sheet { position: relative; max-width: 480px !important; }
+.d-body { padding: 24px 20px 20px; overflow-y: auto; display: grid; gap: 14px; }
+.d-top { display: flex; align-items: center; gap: 16px; padding-right: 40px; h3 { font-family: $font-display; font-size: 22px; color: $maroon; } .sub { font-size: 14px; font-weight: 700; color: $ink-soft; } .stars { font-size: 17px; color: $maroon; } }
+.d-list {
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid rgba($maroon, 0.1);
+  div { padding: 10px 14px; & + div { border-top: 1px solid rgba($maroon, 0.08); } }
+  dt { font-size: 12px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: $ink-soft; }
+  dd { margin-top: 2px; font-size: 14.5px; color: $body-soft; line-height: 1.45; strong { color: $ink; } .sound { margin-left: 8px; } }
+}
+.d-actions { display: grid; gap: 8px; }
+.primary { @include primary-btn; }
+.secondary { @include secondary-btn; small { font-size: 12px; font-weight: 700; color: $ink-soft; } &:disabled { opacity: 0.55; cursor: not-allowed; } }
+

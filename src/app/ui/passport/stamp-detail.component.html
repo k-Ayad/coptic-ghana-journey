@@ -1,0 +1,51 @@
+@if (detail(); as d) {
+  <div class="scrim" (click)="game.closePassportDetail()">
+    <section class="sheet" appSheetFocus role="dialog" aria-modal="true" [attr.aria-label]="d.church.saintName" (click)="$event.stopPropagation()">
+      <div class="stripe"></div>
+      <button class="close dark" type="button" aria-label="Close" (click)="game.closePassportDetail()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+      </button>
+      <div class="d-body">
+        <div class="d-top">
+          <span class="medal big" [class.earned]="d.stamp">
+            @if (d.stamp) { <app-stamp-art [icon]="d.church.stamp.icon" /> } @else { <b>{{ d.church.order }}</b> }
+          </span>
+          <div>
+            <h3>{{ d.church.saintName }}</h3>
+            <p class="sub">{{ d.church.city }}</p>
+            @if (d.stamp) {
+              <p class="stars" aria-hidden="true">{{ stars(d.stamp.bestStars) }}</p>
+              <p class="sub">Played {{ d.stamp.plays }} {{ d.stamp.plays === 1 ? 'time' : 'times' }}</p>
+            } @else {
+              <p class="sub">{{ d.visited ? 'Visited, game not played' : 'Not visited yet' }}</p>
+            }
+          </div>
+        </div>
+
+        <dl class="d-list">
+          <div><dt>Saint</dt><dd>{{ d.church.saintLesson }}</dd></div>
+          <div>
+            <dt>Word · {{ d.church.word.lang }}</dt>
+            <dd>
+              @if (d.visited) {
+                <strong>{{ d.church.word.text }}</strong>, “{{ d.church.word.meaning }}”
+                @if (d.church.word.audio) {
+                  <button type="button" class="sound" [attr.aria-label]="'Hear ' + d.church.word.text" (click)="play(d.church.word)">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Zm12 0q2 3 0 6" /></svg>
+                  </button>
+                }
+              } @else { ??? }
+            </dd>
+          </div>
+          <div><dt>Adinkra</dt><dd>@if (d.visited) { <strong>{{ d.church.adinkra.name }}</strong>, {{ d.church.adinkra.meaning }} } @else { ??? }</dd></div>
+        </dl>
+
+        <div class="d-actions">
+          <button class="primary" type="button" (click)="game.openGames(d.church.id)">{{ d.stamp ? 'Play again' : 'Play' }}</button>
+          <button class="secondary" type="button" (click)="game.setDestination(d.church.id)">Show on map</button>
+          @if (d.canTravel) { <button class="secondary" type="button" disabled>Travel here <small>(coming later)</small></button> }
+        </div>
+      </div>
+    </section>
+  </div>
+}
