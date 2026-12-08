@@ -1,5 +1,5 @@
 <svg #svg class="world" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"
-     role="img" aria-label="Map of Ghana" [class.is-overview]="game.overview()" (click)="onMapTap()">
+     role="img" aria-label="Map of Ghana" [class.is-overview]="game.overview()" (click)="onMapTap($event)">
   <defs>
     <!-- Scenery symbols (feet at 0,0) -->
     <symbol id="d-palm" overflow="visible">
@@ -31,6 +31,8 @@
     <symbol id="d-tuft" overflow="visible">
       <path d="M-6 0 L-4 -9 L-2 0 Z M-2 0 L0 -12 L2 0 Z M2 0 L5 -8 L6 0 Z" fill="#6c9a3e" opacity=".75" />
     </symbol>
+
+    <clipPath id="ghana-clip"><path [attr.d]="ghanaPath" /></clipPath>
 
     <!-- South: forest green → North: savanna gold -->
     <linearGradient id="land-gradient" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" [attr.y2]="H">
@@ -65,6 +67,9 @@
   <path class="lake" [attr.d]="lakePath" />
   <path class="border" [attr.d]="borderPath" />
 
+  <!-- Prime meridian (0° longitude), clipped to Ghana -->
+  <line class="meridian" clip-path="url(#ghana-clip)" [attr.x1]="meridianX" y1="0" [attr.x2]="meridianX" [attr.y2]="H" />
+
   <!-- Scenery -->
   <g class="decor">
     @for (d of decor; track $index) {
@@ -94,12 +99,38 @@
     </g>
   }
 
+  <g class="map-label meridian-label" [attr.transform]="'translate(' + meridianLabel.x + ' ' + meridianLabel.y + ')'">
+    <g class="label-scaled"><text>0° Prime Meridian</text></g>
+  </g>
+
+  <!-- Cocoa pods (constant screen size, hidden when zoomed out or collected) -->
+  @for (pod of pods; track pod.id) {
+    <g class="pod" [class.is-got]="gotPods().has(pod.id)" [attr.transform]="'translate(' + pod.x + ' ' + pod.y + ')'">
+      <g class="scaled">
+        <ellipse class="pod-shadow" cx="0" cy="0" rx="7" ry="2.4" />
+        <g class="pod-art">
+          <path class="pod-body" d="M0 -22 C7 -20 9 -11 6 -4 C4 -1 -4 -1 -6 -4 C-9 -11 -7 -20 0 -22 Z" />
+          <path class="pod-ridge" d="M0 -21 V-2 M-3.4 -19 Q-5.2 -11 -3.4 -3 M3.4 -19 Q5.2 -11 3.4 -3" />
+          <path class="pod-stem" d="M0 -22 q1 -2 3 -2.5" />
+        </g>
+      </g>
+    </g>
+  }
+
   <!-- Churches -->
   @for (church of game.churches; track church.id) {
+    @let f = flags()[church.id];
     <g appChurchMarker [church]="church" (click)="onMarkerTap(church, $event)"
-       [visited]="game.isVisited(church.id)"
+       [visited]="game.isVisited(church.id)" [stamped]="f.stamped" [clinic]="f.clinic" [school]="f.school"
        [near]="game.nearbyChurchId() === church.id"></g>
   }
+
+  <!-- Companion (spec §9.6): follows the player's path; hidden in games, the ending and fast travel -->
+  <g #companion class="companion" [class.is-hidden]="!game.companionVisible()">
+    <g class="scaled companion-scale">
+      <g appCompanion #companionArt></g>
+    </g>
+  </g>
 
   <!-- Player -->
   <g #player>
@@ -109,7 +140,7 @@
   </g>
 </svg>
 
-<app-joystick />
+<app-joystick (tapped)="onJoystickTap($event)" />
 
 <!-- Guide arrow: positioned by the loop (direct DOM writes) -->
 <div class="guide-area" #guideArea aria-hidden="true"></div>
@@ -121,6 +152,15 @@
     <span class="guide-label" #guideLabel></span>
   </button>
 </div>
+
+<!-- City / lake tap popover (spec §9.3): closes on the next tap or after 4 s -->
+@if (placePopover(); as pp) {
+  <div class="place-popover" role="status" [style.left.px]="pp.x" [style.top.px]="pp.y">
+    <strong>{{ pp.info.name }}</strong>
+    <span class="region">{{ pp.info.region }}</span>
+    @if (pp.info.fact) { <span class="fact">{{ pp.info.fact }}</span> }
+  </div>
+}
 
 <!-- Overview: church popover -->
 @if (game.overviewPopover(); as pv) {

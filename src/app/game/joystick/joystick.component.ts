@@ -5,15 +5,20 @@ import {
   ElementRef,
   OnDestroy,
   inject,
+  output,
   viewChild,
 } from '@angular/core';
 import { GAME_CONFIG } from '../../core/config/game.config';
 import { GameService } from '../../core/services/game.service';
 import { InputService } from '../../core/services/input.service';
+import { TAP_MAX_MOVE_PX, isTap } from './tap';
 
 /**
  * Floating joystick: press anywhere on the map and drag.
  * Works in portrait and landscape, with touch, pen or mouse.
+ *
+ * A short press that barely moves is a TAP (emitted, spec §9.3), never a walk:
+ * the joystick only engages once the finger has moved past the tap slop.
  *
  * Uses pointer events + pointer capture (tracks one pointerId, so a second
  * finger can't hijack it) and writes styles directly — listeners are added
@@ -37,6 +42,14 @@ export class JoystickComponent implements AfterViewInit, OnDestroy {
   private originX = 0;
   private originY = 0;
   private rect?: DOMRect;
+  private downAt = 0;
+  private downX = 0;
+  private downY = 0;
+  private maxMove = 0;
+  private engaged = false;
+
+  /** A tap (client px) — the map decides what it hit. Never starts walking. */
+  readonly tapped = output<{ x: number; y: number }>();
 
   ngAfterViewInit(): void {
     const el = this.host.nativeElement;
@@ -69,15 +82,29 @@ export class JoystickComponent implements AfterViewInit, OnDestroy {
     this.originX = e.clientX - this.rect.left;
     this.originY = e.clientY - this.rect.top;
 
+    this.downAt = performance.now();
+    this.downX = e.clientX;
+    this.downY = e.clientY;
+    this.maxMove = 0;
+    this.engaged = false; // the stick appears and engages only after the tap slop
+  };
+
+  private engage(): void {
+    this.engaged = true;
     const base = this.base().nativeElement;
     base.style.transform = `translate3d(${this.originX}px, ${this.originY}px, 0)`;
     base.classList.add('on');
     this.knob().nativeElement.style.transform = 'translate3d(0,0,0)';
     this.input.setJoystick(0, 0, true);
-  };
+  }
 
   private readonly onMove = (e: PointerEvent): void => {
     if (e.pointerId !== this.pointerId || !this.rect) return;
+    this.maxMove = Math.max(this.maxMove, Math.hypot(e.clientX - this.downX, e.clientY - this.downY));
+    if (!this.engaged) {
+      if (this.maxMove < TAP_MAX_MOVE_PX) return; // still within tap slop: no walking
+      this.engage();
+    }
     const R = GAME_CONFIG.joystickRadius;
     const dx = e.clientX - this.rect.left - this.originX;
     const dy = e.clientY - this.rect.top - this.originY;
@@ -99,5 +126,10 @@ export class JoystickComponent implements AfterViewInit, OnDestroy {
     this.pointerId = null;
     this.base().nativeElement.classList.remove('on');
     this.input.setJoystick(0, 0, false);
+    const wasEngaged = this.engaged;
+    this.engaged = false;
+    if (e.type === 'pointerup' && !wasEngaged && isTap(performance.now() - this.downAt, this.maxMove)) {
+      this.tapped.emit({ x: e.clientX, y: e.clientY });
+    }
   };
 }

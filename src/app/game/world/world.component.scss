@@ -84,9 +84,44 @@
   &.capital text { font-size: 14px; font-weight: 800; }
 }
 
-// Zoomed out: hide scenery and minor cities.
+// Prime meridian: faint dashed line + a label that keeps its screen size.
+.meridian {
+  stroke: rgba(255, 255, 255, 0.55);
+  stroke-width: 3;
+  stroke-dasharray: 14 10;
+}
+.meridian-label text {
+  font: italic 700 12px 'Nunito Variable', system-ui, sans-serif;
+  letter-spacing: 0.02em;
+  fill: #6b1d2a;
+  paint-order: stroke;
+  stroke: rgba(255, 255, 255, 0.85);
+  stroke-width: 3.5px;
+  stroke-linejoin: round;
+}
+
+// Cocoa pods: 22px, constant screen size, a gentle bob; collected → pop then gone.
+.pod { pointer-events: none; }
+.pod-shadow { fill: rgba(40, 30, 10, 0.25); }
+.pod-body { fill: #f0a81c; stroke: #a85d0e; stroke-width: 1.4; stroke-linejoin: round; }
+.pod-ridge { fill: none; stroke: #c9740f; stroke-width: 1.2; stroke-linecap: round; }
+.pod-stem { fill: none; stroke: #6b4a1e; stroke-width: 1.8; stroke-linecap: round; }
+.pod-art { animation: pod-bob 1.8s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+.pod.is-got:not(.is-pop) { display: none; }
+.pod.is-pop .pod-art { animation: pod-pop 360ms ease-out forwards; }
+@keyframes pod-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes pod-pop { to { transform: scale(1.8) translateY(-10px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .pod-art { animation: none !important; } .pod.is-pop .pod-art { animation: none !important; opacity: 0; } }
+
+// Companion
+.companion.is-hidden { display: none; }
+.companion-scale { transform: scale(calc(var(--ms, 1) * 0.85)); }
+
+// Zoomed out: hide scenery, minor cities, pods and the meridian label.
 .is-far .decor,
-.is-far .city:not(.major) { display: none; }
+.is-far .city:not(.major),
+.is-far .pod,
+.is-far .meridian-label { display: none; }
 .is-far .map-label.country text { font-size: 11px; }
 
 // ---- Guide arrow (positioned by the loop) -------------------------------------
@@ -145,6 +180,26 @@
   font: 800 12.5px 'Nunito Variable', system-ui, sans-serif;
   box-shadow: 0 2px 8px rgba(42, 31, 23, 0.25);
 }
+
+// ---- City / lake popover ------------------------------------------------------
+.place-popover {
+  position: absolute;
+  z-index: 6;
+  width: 220px;
+  transform: translate(-50%, calc(-100% - 16px));
+  display: grid;
+  gap: 2px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: #fbf6ea;
+  box-shadow: 0 8px 28px rgba(42, 31, 23, 0.32);
+  pointer-events: none;
+  animation: pop-in 160ms ease-out;
+  strong { font-size: 15px; line-height: 1.25; color: #6b1d2a; }
+  .region { font-size: 12.5px; font-weight: 800; color: #6e5f52; }
+  .fact { margin-top: 4px; font-size: 13.5px; font-weight: 700; line-height: 1.4; color: #4a3d33; }
+}
+@media (prefers-reduced-motion: reduce) { .place-popover { animation: none; } }
 
 // ---- Overview ------------------------------------------------------------------
 .world.is-overview { cursor: default; }

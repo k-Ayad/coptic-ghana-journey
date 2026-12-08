@@ -32,6 +32,18 @@ export const GAME_CONFIG = {
   /** Overview framed on player + destination: world px of space around the two. */
   overviewFocusPadding: 260,
 
+  /** Cocoa pods: pick-up distance (world px) and how long the "Did you know?" toast stays (ms). */
+  podPickupRadius: 28,
+  podToastMs: 4500,
+  /** Tap on a city / lake: popover lifetime (ms). */
+  placePopoverMs: 4000,
+
+  /** Fast travel by tro-tro (spec §9.5): fade to sand, drive, fade back. Total 1600 ms. */
+  travel: { fadeInMs: 300, driveMs: 900, fadeOutMs: 400, landingDy: 80 },
+
+  /** Companion (spec §9.6): follows the player's path from this long ago, ~85% of the deacon. */
+  companion: { delayMs: 600, sampleMs: 40, scale: 0.85, offsetX: -26, offsetY: 5 },
+
   /** Cocoa pods hidden around the map (spec §9.4). */
   cocoaPodCount: 12,
 

@@ -1,10 +1,15 @@
-import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Injectable, computed, effect, inject, isDevMode, signal, untracked } from '@angular/core';
 import { GAME_CONFIG } from '../config/game.config';
 import { CHURCHES } from '../data/churches.data';
-import { Milestone, MILESTONES } from '../data/milestones.data';
+import { CocoaPod } from '../data/cocoa-pods.data';
+import { GHANA_FACTS } from '../data/ghana-facts.data';
+import { Milestone, MILESTONES, MilestoneRewardKind } from '../data/milestones.data';
+import { churchAnchor } from '../geo/church-anchor';
+import { findWalkable } from '../geo/spiral';
 import { Point, project } from '../geo/projection';
 import { Church } from '../models/church.model';
 import { nextChurch } from '../models/church-progress';
+import { AudioService } from './audio.service';
 import { DialogService } from './dialog.service';
 import { InputService } from './input.service';
 import { SaveService } from './save.service';
@@ -15,14 +20,28 @@ export type Screen = 'menu' | 'playing';
 type LayerId =
   | 'dialog'
   | 'milestone'
+  | 'factCard'
   | 'games'
   | 'passportDetail'
   | 'passport'
+  | 'legend'
   | 'churchPanel'
   | 'arrival'
   | 'popover'
   | 'overview'
   | 'pause';
+
+/** Fast travel in progress (spec §9.5). */
+export interface TravelState {
+  churchId: string;
+}
+
+export interface ToastState {
+  id: number;
+  text: string;
+  /** Tapping the toast opens this "Did you know?" fact card (cocoa pods, spec §9.4). */
+  factId?: string;
+}
 
 export interface OverviewPopover {
   churchId: string;
@@ -40,6 +59,7 @@ export class GameService {
   private readonly save = inject(SaveService);
   private readonly dialog = inject(DialogService);
   private readonly input = inject(InputService);
+  private readonly audio = inject(AudioService);
 
   readonly churches: readonly Church[] = CHURCHES;
   readonly startPoint: Point = project(GAME_CONFIG.start.position);
@@ -65,7 +85,26 @@ export class GameService {
   /** Unlock modals waiting to be shown (spec §8.1); the first one is on screen. */
   readonly milestoneQueue = signal<Milestone[]>([]);
   readonly hasMoved = signal(false);
-  readonly toast = signal<{ id: number; text: string } | null>(null);
+  readonly toast = signal<ToastState | null>(null);
+  readonly legendOpen = signal(false);
+  readonly factCardId = signal<string | null>(null);
+  /** Fast travel in progress: movement is locked and the companion is hidden. */
+  readonly travel = signal<TravelState | null>(null);
+  /** The ending is showing (Phase 8 sets this): the companion hides. */
+  readonly endingActive = signal(false);
+
+  /** Which milestone rewards are unlocked (by stamp count) — drives legend, badges, travel, companion. */
+  readonly rewards = computed(() => new Set<MilestoneRewardKind>(this.save.unlockedMilestones().map((m) => m.reward)));
+  /** The companion shows when unlocked and nothing hides it: games, ending, fast travel. */
+  readonly companionVisible = computed(
+    () =>
+      this.screen() === 'playing' &&
+      this.rewards().has('companion') &&
+      this.gamesSheetChurchId() === null &&
+      !this.endingActive() &&
+      this.travel() === null
+  );
+  readonly factCard = computed(() => GHANA_FACTS.find((f) => f.id === this.factCardId()) ?? null);
 
   readonly nearbyChurch = computed(() => this.findChurch(this.nearbyChurchId()));
   readonly openChurch = computed(() => this.findChurch(this.openChurchId()));
@@ -85,9 +124,11 @@ export class GameService {
     const l: LayerId[] = [];
     if (this.dialog.current() !== null) l.push('dialog');
     if (this.milestoneQueue().length > 0) l.push('milestone');
+    if (this.factCardId() !== null) l.push('factCard');
     if (this.gamesSheetChurchId() !== null) l.push('games');
     if (this.passportDetailId() !== null) l.push('passportDetail');
     if (this.passportOpen()) l.push('passport');
+    if (this.legendOpen()) l.push('legend');
     if (this.openChurchId() !== null) l.push('churchPanel');
     if (this.arrivalChurchId() !== null) l.push('arrival');
     if (this.overviewPopover() !== null) l.push('popover');
@@ -97,7 +138,7 @@ export class GameService {
   });
 
   /** Anything on top of the map stops the player from walking. */
-  readonly movementLocked = computed(() => this.screen() !== 'playing' || this.layers().length > 0);
+  readonly movementLocked = computed(() => this.screen() !== 'playing' || this.layers().length > 0 || this.travel() !== null);
 
   private toastTimer?: ReturnType<typeof setTimeout>;
   /** History entries we pushed for open layers, and popstates we caused ourselves. */
@@ -140,6 +181,26 @@ export class GameService {
       untracked(() => this.syncHistory(n));
     });
     addEventListener('popstate', () => this.onPopState());
+
+    // Dev-only debug helper: jump to N stamps to test milestones. Absent in production builds.
+    if (isDevMode()) {
+      (globalThis as Record<string, unknown>)['__ghana'] = {
+        giveStamps: (n: number) => this.debugGiveStamps(n),
+        teleport: (x: number, y: number) => this.teleport({ x, y }),
+        game: this,
+      };
+    }
+  }
+
+  /** DEV ONLY: stamp exactly the first `n` churches (by order), then show the milestone modals as a real stamp would. */
+  private debugGiveStamps(n: number): void {
+    const ids = this.churches
+      .slice()
+      .sort((a, b) => a.order - b.order)
+      .slice(0, Math.max(0, Math.min(this.churches.length, Math.floor(n))))
+      .map((c) => c.id);
+    this.save.debugSetStamps(ids);
+    this.presentMilestones();
   }
 
   isVisited(churchId: string): boolean {
@@ -263,6 +324,68 @@ export class GameService {
     this.save.setDestination(null);
   }
 
+  // ---- Legend, cocoa pods, fact cards ------------------------------------------
+
+  openLegend(): void {
+    if (!this.rewards().has('mapLegend')) return;
+    this.input.clear();
+    this.pauseOpen.set(false);
+    this.legendOpen.set(true);
+  }
+
+  closeLegend(): void {
+    this.legendOpen.set(false);
+  }
+
+  openFactCard(factId: string): void {
+    this.input.clear();
+    this.toast.set(null);
+    this.factCardId.set(factId);
+  }
+
+  closeFactCard(): void {
+    this.factCardId.set(null);
+  }
+
+  /** Walking over a pod collects it once: toast "Cocoa pod N/12 · Did you know? …" (tap → fact card). */
+  collectPod(pod: CocoaPod): boolean {
+    if (this.save.data().cocoa.includes(pod.id)) return false;
+    this.save.collectPod(pod.id);
+    const n = this.save.data().cocoa.length;
+    const index = Number(pod.id.slice(4)) - 1; // pod N reveals fact N
+    const fact = GHANA_FACTS[index];
+    this.audio.play('chime', 7);
+    this.showToast(`Cocoa pod ${n}/${GAME_CONFIG.cocoaPodCount} · Did you know? ${fact?.label ?? ''}`, fact?.id, GAME_CONFIG.podToastMs);
+    return true;
+  }
+
+  // ---- Fast travel by tro-tro (spec §9.5) ---------------------------------------
+
+  /** Passport → "Travel here": only after Exploration, only to a stamped church, never from a game. */
+  fastTravel(churchId: string): boolean {
+    const church = this.findChurch(churchId);
+    if (!church || !this.rewards().has('fastTravel') || !this.save.data().stamps[churchId]) return false;
+    if (this.gamesSheetChurchId() !== null || this.travel() !== null || this.screen() !== 'playing') return false;
+    this.closeAll();
+    this.travel.set({ churchId });
+    return true;
+  }
+
+  /** Called mid-trip (screen fully covered): place the player below the church on walkable ground. */
+  completeTravelMove(): void {
+    const t = this.travel();
+    const church = t ? this.findChurch(t.churchId) : null;
+    if (!church) return;
+    const a = churchAnchor(church);
+    const spot = findWalkable(a.x, a.y + GAME_CONFIG.travel.landingDy) ?? a;
+    this.teleport(spot);
+    this.nearbyChurchId.set(null); // the loop re-checks next frame
+  }
+
+  endTravel(): void {
+    this.travel.set(null);
+  }
+
   // ---- Pause menu & map ----------------------------------------------------
 
   openPause(): void {
@@ -312,10 +435,10 @@ export class GameService {
 
   // ---- Helpers -------------------------------------------------------------
 
-  showToast(text: string): void {
+  showToast(text: string, factId?: string, ms = 2800): void {
     clearTimeout(this.toastTimer);
-    this.toast.set({ id: Date.now(), text });
-    this.toastTimer = setTimeout(() => this.toast.set(null), 2800);
+    this.toast.set({ id: Date.now(), text, factId });
+    this.toastTimer = setTimeout(() => this.toast.set(null), ms);
   }
 
   private markDiscovered(churchId: string): void {
@@ -351,6 +474,8 @@ export class GameService {
     this.gamesSheetChurchId.set(null);
     this.passportDetailId.set(null);
     this.passportOpen.set(false);
+    this.legendOpen.set(false);
+    this.factCardId.set(null);
     this.openChurchId.set(null);
     this.arrivalChurchId.set(null);
     this.overviewPopover.set(null);
@@ -369,6 +494,7 @@ export class GameService {
 
   /** Esc: close the topmost layer; with nothing open, open the pause menu. */
   private back(): void {
+    if (this.travel()) return; // the tro-tro is already on its way
     if (!this.closeTopmost() && this.screen() === 'playing') this.openPause();
   }
 
@@ -378,9 +504,11 @@ export class GameService {
     switch (top) {
       case 'dialog': this.dialog.close(false); break;
       case 'milestone': this.dismissMilestone(); break;
+      case 'factCard': this.closeFactCard(); break;
       case 'games': if (this.hostBack) this.hostBack(); else this.closeGames(); break;
       case 'passportDetail': this.closePassportDetail(); break;
       case 'passport': this.closePassport(); break;
+      case 'legend': this.closeLegend(); break;
       case 'churchPanel': this.closeChurchPanel(); break;
       case 'arrival': this.closeArrival(); break;
       case 'popover': this.overviewPopover.set(null); break;
@@ -415,7 +543,7 @@ export class GameService {
     } else {
       // Back with nothing open would leave the app: stay, and open the pause menu.
       history.pushState({ cgj: 'root' }, '');
-      if (this.screen() === 'playing') this.openPause();
+      if (this.screen() === 'playing' && !this.travel()) this.openPause();
     }
   }
 

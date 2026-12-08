@@ -123,6 +123,41 @@ export class AudioService {
     });
   }
 
+  /** Tro-tro engine hum for fast travel (spec §9.5): a low rumble that rises and fades. No-op when muted. */
+  engineHum(seconds = 0.9): void {
+    const ctx = this.ctx;
+    if (!ctx || !this.unlocked || !this.soundOn()) return;
+    this.safe(() => {
+      void ctx.resume().catch(() => undefined);
+      const t = ctx.currentTime;
+      const gain = ctx.createGain();
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 420;
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.linearRampToValueAtTime(0.09, t + 0.15);
+      gain.gain.setValueAtTime(0.09, t + seconds - 0.25);
+      gain.gain.linearRampToValueAtTime(0.0001, t + seconds);
+      lp.connect(gain).connect(ctx.destination);
+      const wobble = ctx.createOscillator(); // engine "put-put"
+      const wobbleGain = ctx.createGain();
+      wobble.frequency.value = 17;
+      wobbleGain.gain.value = 0.04;
+      wobble.connect(wobbleGain).connect(gain.gain);
+      wobble.start(t);
+      wobble.stop(t + seconds + 0.05);
+      for (const [f0, f1, type] of [[62, 80, 'sawtooth'], [93, 118, 'square']] as const) {
+        const o = ctx.createOscillator();
+        o.type = type;
+        o.frequency.setValueAtTime(f0, t);
+        o.frequency.linearRampToValueAtTime(f1, t + seconds);
+        o.connect(lp);
+        o.start(t);
+        o.stop(t + seconds + 0.05);
+      }
+    });
+  }
+
   /**
    * Time source for rhythm games: AudioContext.currentTime (ms) while the context is
    * running, otherwise performance.now() (locked, suspended, muted or unsupported).

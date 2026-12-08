@@ -1,0 +1,85 @@
+@if (game.legendOpen()) {
+  <div class="scrim" (click)="game.closeLegend()">
+    <section class="sheet" appSheetFocus role="dialog" aria-modal="true" aria-labelledby="legend-title" (click)="$event.stopPropagation()">
+      <div class="stripe"></div>
+      <button class="close" type="button" aria-label="Close" (click)="game.closeLegend()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+      </button>
+      <h2 id="legend-title">Map legend</h2>
+
+      <!-- One church drawing, reused by the rows below -->
+      <svg width="0" height="0" aria-hidden="true" class="defs">
+        <defs>
+          <symbol id="lg-church" viewBox="-32 -56 64 62" overflow="visible">
+            <rect class="wall" x="-20" y="-30" width="40" height="30" rx="2" />
+            <rect class="wall" x="-26" y="-40" width="10" height="40" rx="1.5" />
+            <rect class="wall" x="16" y="-40" width="10" height="40" rx="1.5" />
+            <path class="roof" d="M-27 -40 L-21 -48 L-15 -40 Z M15 -40 L21 -48 L27 -40 Z" />
+            <path class="dome" d="M-12 -30 A12 12 0 0 1 12 -30 Z" />
+            <path class="door" d="M-5 0 V-11 A5 5 0 0 1 5 -11 V0 Z" />
+          </symbol>
+        </defs>
+      </svg>
+
+      <ul class="rows">
+        <li>
+          <svg class="icon" viewBox="-32 -56 64 62" aria-hidden="true"><use href="#lg-church" /></svg>
+          <span><b>Not visited</b>You haven't been here yet.</span>
+        </li>
+        <li>
+          <svg class="icon" viewBox="-32 -56 64 62" aria-hidden="true">
+            <use href="#lg-church" />
+            <circle class="chk" cx="24" cy="-46" r="9" /><path class="chk-m" d="M20 -45.5 L22.8 -42.8 L28.2 -48.6" />
+          </svg>
+          <span><b>Visited</b>You opened the arrival card.</span>
+        </li>
+        <li>
+          <svg class="icon" viewBox="-32 -56 64 62" aria-hidden="true">
+            <ellipse class="ring" cx="0" cy="-18" rx="40" ry="38" /><use href="#lg-church" />
+          </svg>
+          <span><b>Stamped</b>A gold ring: you finished its game.</span>
+        </li>
+        <li>
+          <svg class="icon pulse" viewBox="-32 -56 64 62" aria-hidden="true">
+            <ellipse class="dest" cx="0" cy="0" rx="40" ry="14" /><use href="#lg-church" />
+          </svg>
+          <span><b>Destination</b>Pulses when the guide arrow points to it.</span>
+        </li>
+        @if (game.rewards().has('clinicBadges')) {
+          <li>
+            <svg class="icon sm" viewBox="-12 -12 24 24" aria-hidden="true">
+              <circle cx="0" cy="0" r="9" fill="#c0392b" stroke="#fff" stroke-width="2" /><path d="M-4.5 0H4.5M0 -4.5V4.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            <span><b>Clinic</b>This church runs a clinic.</span>
+          </li>
+        }
+        @if (game.rewards().has('schoolBadges')) {
+          <li>
+            <svg class="icon sm" viewBox="-12 -12 24 24" aria-hidden="true">
+              <circle cx="0" cy="0" r="9" fill="#2a63b8" stroke="#fff" stroke-width="2" /><path d="M-5.5 -1 0 -4.2 5.5 -1 0 2.2Z M-3 0.8V3.6Q0 5.4 3 3.6V0.8" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span><b>School</b>This church has a school.</span>
+          </li>
+        }
+        <li>
+          <svg class="icon sm" viewBox="-12 -24 24 26" aria-hidden="true">
+            <path d="M0 -22 C7 -20 9 -11 6 -4 C4 -1 -4 -1 -6 -4 C-9 -11 -7 -20 0 -22 Z" fill="#f0a81c" stroke="#a85d0e" stroke-width="1.4" stroke-linejoin="round" />
+            <path d="M0 -21 V-2 M-3.4 -19 Q-5.2 -11 -3.4 -3 M3.4 -19 Q5.2 -11 3.4 -3" fill="none" stroke="#c9740f" stroke-width="1.2" stroke-linecap="round" />
+          </svg>
+          <span><b>Cocoa pod</b>Walk over it to hear a Ghana fact. There are 12.</span>
+        </li>
+        @if (game.rewards().has('companion')) {
+          <li>
+            <svg class="icon sm" viewBox="-14 -70 28 74" aria-hidden="true">
+              <rect x="-7" y="-17" width="6" height="15" rx="3" fill="#fdfbf5" stroke="#cfc6b2" /><rect x="1" y="-17" width="6" height="15" rx="3" fill="#fdfbf5" stroke="#cfc6b2" />
+              <path d="M-9 -41 Q0 -45 9 -41 L11.5 -17 Q0 -13.5 -11.5 -17 Z" fill="#2a63b8" stroke="#1c4a8c" stroke-width="1.2" />
+              <circle cx="0" cy="-53" r="12" fill="#7a4e33" /><path d="M-12.2 -53 Q-13 -67 0 -66.5 Q13 -67 12.2 -55 Q9 -61 1 -60.5 Q-7 -60 -9.5 -55 Q-11 -51 -12.2 -53 Z" fill="#1f1612" />
+            </svg>
+            <span><b>Your companion</b>A Sunday-school friend who follows your steps.</span>
+          </li>
+        }
+      </ul>
+      <button class="primary" type="button" (click)="game.closeLegend()">Got it</button>
+    </section>
+  </div>
+}

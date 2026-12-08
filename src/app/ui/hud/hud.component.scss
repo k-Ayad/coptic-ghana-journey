@@ -93,6 +93,18 @@ button, .progress-card { pointer-events: auto; }
   animation: toast-in 260ms ease-out;
 }
 
+// Tapping a cocoa-pod toast opens its fact card (spec §9.4).
+.toast.tappable {
+  min-height: 44px;
+  border: 1px solid rgba($gold, 0.7);
+  font-family: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+// Phones narrower than 360px: the Legend lives in the pause menu instead (spec §8.3).
+@media (max-width: 359px) { .legend-btn { display: none; } }
+
 // ---- Bottom -----------------------------------------------------------------
 .bottom {
   display: flex;

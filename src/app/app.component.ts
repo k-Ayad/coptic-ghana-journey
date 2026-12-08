@@ -3,6 +3,9 @@ import { GameService } from './core/services/game.service';
 import { WorldComponent } from './game/world/world.component';
 import { ArrivalCardComponent } from './ui/arrival-card/arrival-card.component';
 import { MinigameHostComponent } from './minigames/host/minigame-host.component';
+import { FactCardComponent } from './ui/fact-card/fact-card.component';
+import { LegendComponent } from './ui/legend/legend.component';
+import { TravelSceneComponent } from './ui/travel-scene/travel-scene.component';
 import { MilestoneModalComponent } from './ui/milestone-modal/milestone-modal.component';
 import { PassportComponent } from './ui/passport/passport.component';
 import { ChurchPanelComponent } from './ui/church-panel/church-panel.component';
@@ -22,6 +25,9 @@ import { StartMenuComponent } from './ui/start-menu/start-menu.component';
     PassportComponent,
     MinigameHostComponent,
     MilestoneModalComponent,
+    FactCardComponent,
+    LegendComponent,
+    TravelSceneComponent,
     PauseMenuComponent,
     ConfirmDialogComponent,
   ],
@@ -37,12 +43,21 @@ import { StartMenuComponent } from './ui/start-menu/start-menu.component';
     @defer (when game.passportOpen(); prefetch on idle) {
       <app-passport />
     }
+    @defer (when game.legendOpen(); prefetch on idle) {
+      <app-legend />
+    }
     <app-pause-menu />
     @defer (when game.gamesSheetChurchId() !== null; prefetch on idle) {
       <app-minigame-host />
     }
     @defer (when game.milestoneQueue().length > 0; prefetch on idle) {
       <app-milestone-modal />
+    }
+    @defer (when game.factCardId() !== null; prefetch on idle) {
+      <app-fact-card />
+    }
+    @defer (when game.travel() !== null; prefetch on idle) {
+      <app-travel-scene />
     }
     <app-confirm-dialog />
   `,

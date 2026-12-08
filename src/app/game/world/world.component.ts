@@ -4,13 +4,18 @@ import {
   Component,
   ElementRef,
   OnDestroy,
+  computed,
   effect,
   inject,
+  signal,
   untracked,
   viewChild,
 } from '@angular/core';
 import { GAME_CONFIG } from '../../core/config/game.config';
 import { CITIES } from '../../core/data/cities.data';
+import { CITY_FACTS, PlaceInfo } from '../../core/data/city-facts.data';
+import { COCOA_PODS, CocoaPod } from '../../core/data/cocoa-pods.data';
+import { PickView, pickPlace } from '../../core/geo/pick';
 import { generateDecor } from '../../core/geo/decor';
 import {
   GHANA_LAND_BORDER_PATH,
@@ -30,6 +35,8 @@ import { Church } from '../../core/models/church.model';
 import { SaveService } from '../../core/services/save.service';
 import { CharacterComponent } from '../character/character.component';
 import { ChurchMarkerComponent } from '../church-marker/church-marker.component';
+import { CompanionComponent } from '../companion/companion.component';
+import { Trail, TrailSample } from './trail';
 import { JoystickComponent } from '../joystick/joystick.component';
 
 const MAJOR_CITIES = new Set(['Accra', 'Kumasi', 'Tamale', 'Sekondi-Takoradi']);
@@ -46,7 +53,7 @@ const MAJOR_CITIES = new Set(['Accra', 'Kumasi', 'Tamale', 'Sekondi-Takoradi']);
  */
 @Component({
   selector: 'app-world',
-  imports: [CharacterComponent, ChurchMarkerComponent, JoystickComponent],
+  imports: [CharacterComponent, CompanionComponent, ChurchMarkerComponent, JoystickComponent],
   templateUrl: './world.component.html',
   styleUrl: './world.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -79,9 +86,53 @@ export class WorldComponent implements AfterViewInit, OnDestroy {
     { text: 'Lake Volta', p: project({ lat: 7.55, lon: -0.2 }), rotate: 0, kind: 'water' },
   ];
 
+  protected readonly pods = COCOA_PODS;
+  /** 0° longitude: a faint dashed line across Ghana, labelled near Tema (spec §9.3). */
+  protected readonly meridianX = project({ lat: 0, lon: 0 }).x;
+  protected readonly meridianLabel = (() => {
+    const tema = project(CITIES.find((c) => c.name === 'Tema')!.position);
+    return { x: this.meridianX + 6, y: tema.y - 36 };
+  })();
+  /** Tappable places (spec §9.3): city dots and the Lake Volta label point. */
+  private readonly places = [
+    ...this.cities.map((c) => ({ name: c.name, x: c.p.x, y: c.p.y, minor: !c.major })),
+    { name: 'Lake Volta', x: this.labels.find((l) => l.text === 'Lake Volta')!.p.x, y: this.labels.find((l) => l.text === 'Lake Volta')!.p.y },
+  ];
+  protected readonly placePopover = signal<{ info: PlaceInfo; x: number; y: number } | null>(null);
+  private placeTimer?: ReturnType<typeof setTimeout>;
+
+  /** Per-marker flags: gold ring when stamped, clinic / school badges once unlocked (spec §8.1). */
+  protected readonly flags = computed(() => {
+    const d = this.save.data();
+    const r = this.game.rewards();
+    const out: Record<string, { stamped: boolean; clinic: boolean; school: boolean }> = {};
+    for (const c of this.game.churches) {
+      out[c.id] = {
+        stamped: !!d.stamps[c.id],
+        clinic: r.has('clinicBadges') && c.services.includes('clinic'),
+        school: r.has('schoolBadges') && c.services.includes('school'),
+      };
+    }
+    return out;
+  });
+  protected readonly gotPods = computed(() => new Set(this.save.data().cocoa));
+
   private readonly svg = viewChild.required<ElementRef<SVGSVGElement>>('svg');
   private readonly playerEl = viewChild.required<ElementRef<SVGGElement>>('player');
   private readonly characterEl = viewChild.required('character', { read: ElementRef });
+  private readonly companionEl = viewChild.required<ElementRef<SVGGElement>>('companion');
+  private readonly companionArt = viewChild.required('companionArt', { read: ElementRef });
+
+  // Companion (spec §9.6): follows the player's path from 600 ms ago.
+  private readonly trail = new Trail(GAME_CONFIG.companion.sampleMs);
+  private readonly trailSample: TrailSample = { x: 0, y: 0, left: false, walking: false };
+  private companionOn = false;
+  private companionLeft = false;
+  private companionWalking = false;
+
+  // Cocoa pods still on the map, and their elements (pop animation is a direct DOM class).
+  private podsLeft: CocoaPod[] = [];
+  private readonly podEls = new Map<string, Element>();
 
   // ---- Per-frame state (plain fields, not signals) ---------------------------
   private readonly churchPoints = this.game.churches.map((c) => ({ id: c.id, p: churchAnchor(c) }));
@@ -109,10 +160,25 @@ export class WorldComponent implements AfterViewInit, OnDestroy {
   private resizeObserver?: ResizeObserver;
 
   constructor() {
-    // Instant moves (reset / return to start) snap the camera instead of flying.
+    // Instant moves (reset / return to start / fast travel) snap the camera instead of flying,
+    // and the companion reappears beside the player.
     effect(() => {
       this.game.teleportTick();
-      untracked(() => this.ready && this.snapCamera());
+      untracked(() => {
+        this.placeCompanionBeside();
+        if (this.ready) this.snapCamera();
+      });
+    });
+    effect(() => {
+      const on = this.game.companionVisible();
+      untracked(() => {
+        if (on && !this.companionOn) this.placeCompanionBeside();
+        this.companionOn = on;
+      });
+    });
+    effect(() => {
+      const got = this.gotPods();
+      untracked(() => (this.podsLeft = COCOA_PODS.filter((p) => !got.has(p.id))));
     });
   }
 
@@ -130,6 +196,8 @@ export class WorldComponent implements AfterViewInit, OnDestroy {
     this.resizeObserver.observe(el);
     // Marker elements, in church order, so the loop can toggle classes directly.
     el.querySelectorAll('.church-marker').forEach((m, i) => this.markerEls.set(this.game.churches[i].id, m));
+    el.querySelectorAll('.pod').forEach((m, i) => this.podEls.set(COCOA_PODS[i].id, m));
+    this.placeCompanionBeside();
     this.rafId = requestAnimationFrame(this.frame);
   }
 
@@ -148,8 +216,39 @@ export class WorldComponent implements AfterViewInit, OnDestroy {
     this.game.showOverviewPopover(open ? null : { churchId: church.id, x: e.clientX, y: e.clientY });
   }
 
-  protected onMapTap(): void {
+  /** Overview only (the joystick is off then): a tap on the sea / land. Cities and the lake are tappable here too. */
+  protected onMapTap(e: MouseEvent): void {
     if (this.game.overviewPopover()) this.game.showOverviewPopover(null);
+    if (this.game.overview()) this.tapAt(e.clientX, e.clientY);
+  }
+
+  /** A tap from the joystick layer (spec §9.3). Never starts the walk. */
+  protected onJoystickTap(p: { x: number; y: number }): void {
+    this.tapAt(p.x, p.y);
+  }
+
+  private tapAt(clientX: number, clientY: number): void {
+    const host = this.host.nativeElement.getBoundingClientRect();
+    const sx = clientX - host.left;
+    const sy = clientY - host.top;
+    const hadPopover = this.placePopover() !== null;
+    const view: PickView = { x: this.cam.x, y: this.cam.y, zoom: this.cam.zoom, viewW: this.viewW, viewH: this.viewH };
+    const hit = pickPlace(this.places, view, sx, sy, this.far);
+    const info = hit ? CITY_FACTS.find((c) => c.name === hit.name) : undefined;
+    const same = hadPopover && info && this.placePopover()?.info.name === info.name;
+    this.closePlace();
+    if (!hit || !info || same) return; // "closes on the next tap"
+    this.placePopover.set({
+      info,
+      x: this.popoverLeft((hit.x - this.cam.x) * this.cam.zoom + this.viewW / 2),
+      y: (hit.y - this.cam.y) * this.cam.zoom + this.viewH / 2,
+    });
+    this.placeTimer = setTimeout(() => this.closePlace(), GAME_CONFIG.placePopoverMs);
+  }
+
+  private closePlace(): void {
+    clearTimeout(this.placeTimer);
+    if (this.placePopover()) this.placePopover.set(null);
   }
 
   protected popoverChurch(): Church | null {
@@ -177,7 +276,10 @@ export class WorldComponent implements AfterViewInit, OnDestroy {
     if (this.ready) {
       const moved = this.game.movementLocked() ? false : this.move(dt, now);
       this.setWalking(moved);
+      if (moved && this.placePopover()) this.closePlace(); // the map slides: the popover would drift
+      if (moved) this.checkPods();
       this.updateNearby();
+      this.updateCompanion(dt);
       this.updateCamera(dt);
       this.render();
     }
@@ -209,6 +311,45 @@ export class WorldComponent implements AfterViewInit, OnDestroy {
     this.save.updatePlayerPosition(p, now);
     if (!this.game.hasMoved()) this.game.hasMoved.set(true);
     return true;
+  }
+
+  /** Walking within 28 px of a pod collects it: pop animation (direct DOM), sound and toast via the service. */
+  private checkPods(): void {
+    const p = this.game.player;
+    const r2 = GAME_CONFIG.podPickupRadius ** 2;
+    for (const pod of this.podsLeft) {
+      if ((pod.x - p.x) ** 2 + (pod.y - p.y) ** 2 > r2) continue;
+      const el = this.podEls.get(pod.id);
+      el?.classList.add('is-pop');
+      setTimeout(() => el?.classList.remove('is-pop'), 400);
+      this.game.collectPod(pod); // writes the signal once, on a discrete event
+    }
+  }
+
+  // ---- Companion -------------------------------------------------------------
+
+  private placeCompanionBeside(): void {
+    const p = this.game.player;
+    this.trail.fill(p.x, p.y, this.faceLeft, false);
+  }
+
+  private updateCompanion(dt: number): void {
+    const p = this.game.player;
+    this.trail.tick(dt * 1000, p.x, p.y, this.faceLeft, this.walking);
+    if (!this.companionOn) return;
+    const s = this.trail.ago(GAME_CONFIG.companion.delayMs, this.trailSample);
+    // The ring buffer gives the path; a small fixed offset keeps the companion BESIDE the player when standing still.
+    const c = GAME_CONFIG.companion;
+    this.companionEl().nativeElement.setAttribute('transform', `translate(${(s.x + c.offsetX).toFixed(1)} ${(s.y + c.offsetY).toFixed(1)})`);
+    const art = this.companionArt().nativeElement as Element;
+    if (s.left !== this.companionLeft) {
+      this.companionLeft = s.left;
+      art.classList.toggle('face-left', s.left);
+    }
+    if (s.walking !== this.companionWalking) {
+      this.companionWalking = s.walking;
+      art.classList.toggle('is-walking', s.walking);
+    }
   }
 
   private updateNearby(): void {

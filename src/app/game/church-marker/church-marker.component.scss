@@ -29,6 +29,14 @@ $ivory: #fbf6ea;
 
 .badge circle { fill: #2f8f4e; stroke: #fff; stroke-width: 2; }
 .badge path { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.stamp-ring { fill: none; stroke: $gold; stroke-width: 3.5; opacity: 0.95; }
+
+// Service badges: constant screen size (inside .scaled → --ms); gone when zoomed out.
+.svc circle { stroke: #fff; stroke-width: 2; }
+.svc path { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.svc.clinic circle { fill: #c0392b; }
+.svc.school circle { fill: #2a63b8; }
+:host-context(.is-far) .svc { display: none; }
 
 .near-ring {
   fill: rgba(201, 162, 39, 0.18);

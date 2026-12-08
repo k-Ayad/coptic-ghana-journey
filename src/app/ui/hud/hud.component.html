@@ -24,6 +24,11 @@
     <button class="icon-btn" type="button" (click)="game.openPassport()" aria-label="Passport">
       <svg viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm0 0v16m0 0a2 2 0 0 0 2 2M12 9h4M12 13h4"/></svg>
     </button>
+    @if (game.rewards().has('mapLegend')) {
+      <button class="icon-btn legend-btn" type="button" (click)="game.openLegend()" aria-label="Map legend">
+        <svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Zm0-8a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/></svg>
+      </button>
+    }
     <button class="icon-btn" type="button" (click)="game.openPause()" aria-label="Menu">
       <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
     </button>
@@ -32,7 +37,11 @@
 
 <!-- Toast -->
 @if (game.toast(); as t) {
-  <div class="toast" role="status">{{ t.text }}</div>
+  @if (t.factId) {
+    <button class="toast tappable" type="button" role="status" (click)="game.openFactCard(t.factId)">{{ t.text }}</button>
+  } @else {
+    <div class="toast" role="status">{{ t.text }}</div>
+  }
 }
 
 <!-- Bottom -->

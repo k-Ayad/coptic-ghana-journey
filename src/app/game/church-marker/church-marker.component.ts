@@ -15,6 +15,7 @@ import { Church } from '../../core/models/church.model';
     class: 'church-marker',
     '[class.is-visited]': 'visited()',
     '[class.is-near]': 'near()',
+    '[class.is-stamped]': 'stamped()',
     '[attr.transform]': 'transform()',
   },
 })
@@ -22,6 +23,11 @@ export class ChurchMarkerComponent {
   readonly church = input.required<Church>();
   readonly visited = input(false);
   readonly near = input(false);
+  /** Gold ring: the church has a stamp. */
+  readonly stamped = input(false);
+  /** Service badges, once their milestone is unlocked (spec §8.1). */
+  readonly clinic = input(false);
+  readonly school = input(false);
 
   protected readonly transform = computed(() => {
     const p = churchAnchor(this.church());

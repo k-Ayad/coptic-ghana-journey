@@ -95,6 +95,22 @@ export class SaveService {
   collectPod(podId: string): void {
     this.addTo('cocoa', podId);
   }
+  /**
+   * DEV ONLY (called from the dev-mode debug helper): make these exactly the stamped churches,
+   * and mark them visited / arrival-seen so the map is in a realistic state.
+   */
+  debugSetStamps(ids: readonly string[], now = Date.now()): void {
+    this.update((d) => {
+      const stamps: SaveData['stamps'] = {};
+      for (const id of ids) stamps[id] = d.stamps[id] ?? { firstAt: now, bestStars: 3, plays: 1 };
+      return {
+        ...d,
+        stamps,
+        visited: [...new Set([...d.visited, ...ids])],
+        arrivalSeen: [...new Set([...d.arrivalSeen, ...ids])],
+      };
+    });
+  }
   markMilestoneSeen(milestoneId: string): void {
     this.addTo('milestonesSeen', milestoneId);
   }

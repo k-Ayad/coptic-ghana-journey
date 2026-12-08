@@ -29,6 +29,9 @@ h2 { font-family: $font-display; color: $maroon; font-size: 24px; text-align: ce
   margin-top: 6px;
 }
 
+// The HUD shows the Legend button, except on phones narrower than 360px (spec §8.3).
+@media (min-width: 360px) { .legend-item { display: none; } }
+
 // Short landscape side panel: tighter list so most of it fits without scrolling.
 @media (orientation: landscape) and (max-height: 500px) {
   .sheet { padding-top: 18px; padding-bottom: 12px; }

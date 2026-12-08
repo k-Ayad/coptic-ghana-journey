@@ -43,7 +43,7 @@
         <div class="d-actions">
           <button class="primary" type="button" (click)="game.openGames(d.church.id)">{{ d.stamp ? 'Play again' : 'Play' }}</button>
           <button class="secondary" type="button" (click)="game.setDestination(d.church.id)">Show on map</button>
-          @if (d.canTravel) { <button class="secondary" type="button" disabled>Travel here <small>(coming later)</small></button> }
+          @if (d.canTravel) { <button class="secondary" type="button" (click)="game.fastTravel(d.church.id)">Travel here <small>by tro-tro</small></button> }
         </div>
       </div>
     </section>

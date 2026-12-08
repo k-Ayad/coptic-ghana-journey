@@ -1,0 +1,37 @@
+:host { position: absolute; inset: 0; z-index: 60; pointer-events: none; }
+
+// The whole screen is covered by sand while travelling, so taps can't reach anything.
+.veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  background: #efe6d2; // $sand
+  overflow: hidden;
+  animation: veil-in 300ms ease-out both;
+  &.out { animation: veil-out 400ms ease-in both; }
+}
+
+.bus {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: min(62vw, 300px);
+  margin-top: calc(min(62vw, 300px) * -0.27);
+  transform: translateX(-110%);
+  &.go { animation: drive 900ms linear both; }
+}
+
+.blessing {
+  position: absolute;
+  left: 0; right: 0;
+  top: calc(50% + min(62vw, 300px) * 0.3);
+  text-align: center;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #6b1d2a;
+}
+
+@keyframes veil-in { from { opacity: 0; } }
+@keyframes veil-out { to { opacity: 0; } }
+@keyframes drive { from { transform: translateX(-110%); } to { transform: translateX(calc(100vw + 10%)); } }

@@ -9,6 +9,9 @@
       <div class="list">
         <button class="primary" type="button" (click)="game.closePause()">Resume</button>
         <button class="secondary" type="button" (click)="game.openPassport()">Passport</button>
+        @if (game.rewards().has('mapLegend')) {
+          <button class="secondary legend-item" type="button" (click)="game.openLegend()">Map legend</button>
+        }
         <button class="secondary" type="button" role="switch" [attr.aria-checked]="audio.soundOn()" (click)="audio.setSound(!audio.soundOn())">
           Sound: {{ audio.soundOn() ? 'On' : 'Off' }}
         </button>

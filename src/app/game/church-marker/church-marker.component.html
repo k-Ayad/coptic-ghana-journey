@@ -5,6 +5,11 @@
   <svg:ellipse class="near-ring" cx="0" cy="0" rx="40" ry="14" />
   <svg:ellipse class="shadow" cx="0" cy="1" rx="26" ry="6" />
 
+  <!-- Stamped: gold ring around the church -->
+  @if (stamped()) {
+    <svg:ellipse class="stamp-ring" cx="0" cy="-18" rx="40" ry="38" />
+  }
+
   <!-- Church building -->
   <svg:g class="building">
     <svg:rect class="wall" x="-20" y="-30" width="40" height="30" rx="2" />
@@ -31,6 +36,20 @@
     <svg:g class="badge" transform="translate(24 -46)">
       <svg:circle r="9" />
       <svg:path d="M-4 0.5 L-1.2 3.2 L4.2 -2.6" />
+    </svg:g>
+  }
+
+  <!-- Service badges (constant size; hidden zoomed out) -->
+  @if (clinic()) {
+    <svg:g class="svc clinic" transform="translate(-37 -46)">
+      <svg:circle r="9" />
+      <svg:path d="M-4.5 0H4.5M0 -4.5V4.5" />
+    </svg:g>
+  }
+  @if (school()) {
+    <svg:g class="svc school" transform="translate(-37 -24)">
+      <svg:circle r="9" />
+      <svg:path d="M-5.5 -1 0 -4.2 5.5 -1 0 2.2Z M-3 0.8V3.6Q0 5.4 3 3.6V0.8" />
     </svg:g>
   }
 
