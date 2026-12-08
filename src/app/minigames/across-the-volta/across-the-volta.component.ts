@@ -215,7 +215,7 @@ export class AcrossTheVoltaComponent implements MiniGame, OnInit {
       this.phase.set('landing');
       this.landT = 0;
       this.vx = 0;
-      this.audio.play('chime', 7);
+      this.audio.play('chime', 12);
     }
   }
 

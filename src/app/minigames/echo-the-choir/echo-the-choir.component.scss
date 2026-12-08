@@ -69,7 +69,7 @@
   touch-action: none;
   svg { width: 44px; height: 44px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .name { font-size: 14px; font-weight: 800; }
-  kbd { font: 800 13px/1 inherit; opacity: 0.85; padding: 2px 7px; border-radius: 6px; border: 1.5px solid currentColor; }
+  kbd { font-family: inherit; font-weight: 800; font-size: 12px; line-height: 1; opacity: 0.85; padding: 2px 7px; border-radius: 6px; border: 1.5px solid currentColor; }
   &.cymbals { background: $gold; color: $ink; }
   &.triangle { background: $maroon; }
   &.drum { background: $ghana-green; }

@@ -3,7 +3,7 @@ import { Church } from '../../core/models/church.model';
 import { AudioService } from '../../core/services/audio.service';
 import { MiniGame, MiniGameResult } from '../minigame.types';
 import { GameLoop } from '../shared/game-loop';
-import { vibrate } from '../shared/haptics';
+import { vibrate, vibrateError } from '../shared/haptics';
 import { mulberry32 } from '../shared/rng';
 import { MATTHEW } from './matthew.config';
 import { Order, hintFor, isLocked, shuffle, solved, starsFor, swap } from './matthew.engine';
@@ -155,6 +155,8 @@ export class MatthewsTableComponent implements MiniGame, OnInit {
     if (isLocked(o, slot)) {
       // Locked coins can't be selected: a gentle nudge, no penalty.
       this.shake.set(slot);
+      this.audio.play('buzz');
+      vibrateError();
       this.after(380, () => this.shake() === slot && this.shake.set(-1));
       return;
     }

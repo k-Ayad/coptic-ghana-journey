@@ -1,0 +1,68 @@
+@use '../../../theme' as *;
+
+:host {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #bfe3f2;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.hud {
+  position: absolute; top: 6px; left: 10px; right: 10px;
+  display: flex; align-items: center; gap: 12px; pointer-events: none;
+}
+.floor, .perfect { @include hud-pill; margin: 0; }
+.floor { flex: 1; span { font-weight: 700; color: $ink; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
+.perfect svg { width: 16px; height: 16px; fill: $gold; stroke: $maroon; }
+
+.hint {
+  position: absolute; left: 20px; right: 20px; bottom: 14px; padding: 10px 14px; text-align: center;
+  border-radius: 14px; background: $ivory; border: 2px solid $gold; font-weight: 800; color: $maroon; pointer-events: none;
+}
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+// End card: the real hospital, or a drawn placeholder.
+.card {
+  position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  padding: 24px; text-align: center; background: rgba($maroon, 0.94); color: $ivory;
+  animation: card-in 0.4s ease-out both;
+  h2 { margin: 0; font-family: 'Cinzel', serif; font-size: 22px; color: $gold-light; }
+  .text { margin: 0; max-width: 320px; font-size: 16px; font-weight: 700; }
+}
+.photo {
+  width: min(300px, 100%); aspect-ratio: 5 / 3; display: grid; place-items: center; align-content: center; gap: 4px;
+  border-radius: 16px; overflow: hidden; background: rgba(255, 255, 255, 0.12); border: 2px solid $gold; color: $gold-light;
+  img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  svg { width: 60%; }
+  span { font-size: 13px; font-weight: 800; }
+}
+.go {
+  @include tap;
+  min-width: 200px; min-height: 52px; padding: 0 16px; border-radius: 16px; border: 0;
+  background: $ivory; color: $maroon; font-family: inherit; font-weight: 800; font-size: 16.5px;
+  &:disabled { opacity: 0.5; cursor: default; }
+  &:focus-visible { outline-color: $gold-light; }
+}
+
+@keyframes card-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .card { animation: none; } }
+
+:host-context(.l) {
+  .card { flex-direction: row; flex-wrap: wrap; gap: 8px 20px; padding: 12px 24px; }
+  .card h2 { flex-basis: 100%; font-size: 18px; }
+  .photo { width: 180px; }
+  .card .text { max-width: 280px; text-align: left; }
+  .go { flex-basis: 100%; max-width: 200px; }
+}

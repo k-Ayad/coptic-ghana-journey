@@ -21,8 +21,8 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
   display: flex; align-items: center; gap: 12px; pointer-events: none;
 }
 .bar {
-  position: relative; flex: 1; height: 28px; padding: 0 14px;
-  border-radius: 999px; background: rgba(255, 255, 255, 0.85); border: 2px solid rgba($maroon, 0.3);
+  @include hud-pill;
+  position: relative; flex: 1; padding: 0 14px;
   .line { position: absolute; left: 20px; right: 24px; top: 50%; border-top: 3px dashed rgba($maroon, 0.45); }
   .canoe, .landing { position: absolute; top: 50%; width: 22px; height: 22px; transform: translate(-50%, -50%); color: $maroon; }
   .canoe { left: 0; svg { fill: $gold; } }
@@ -30,9 +30,9 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 }
 .canoe { margin-left: 20px; }
 .crates {
-  display: flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px;
-  background: rgba(255, 255, 255, 0.9); border: 2px solid rgba($maroon, 0.3); font-weight: 800; color: $maroon;
-  svg { width: 18px; height: 18px; }
+  @include hud-pill;
+  margin: 0;
+  svg { width: 16px; height: 16px; }
 }
 
 // Hold zones: faint halves with an arrow; the held half lights up.

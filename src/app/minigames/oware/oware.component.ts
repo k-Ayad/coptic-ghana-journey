@@ -206,6 +206,7 @@ export class OwareComponent implements MiniGame, OnInit {
     this.stores.set([you, them]);
     this.shown.set(Array(8).fill(0));
     this.end.set({ you, them, stage: 1 });
+    this.audio.play('chime', you >= them ? 12 : 5);
     this.after(OWARE_UI.resultMs, () => this.end.update((e) => e && { ...e, stage: 2 }));
     this.after(OWARE_UI.resultMs + OWARE_UI.lineMs, () => this.finish(you, them));
   }

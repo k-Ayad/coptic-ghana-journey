@@ -123,6 +123,37 @@ export class AudioService {
     });
   }
 
+  /**
+   * Time source for rhythm games: AudioContext.currentTime (ms) while the context is
+   * running, otherwise performance.now() (locked, suspended, muted or unsupported).
+   */
+  clockReading(): { ms: number; audio: boolean } {
+    const ctx = this.ctx;
+    if (ctx && this.unlocked && ctx.state === 'running') return { ms: ctx.currentTime * 1000, audio: true };
+    return { ms: performance.now(), audio: false };
+  }
+
+  /** Soft woodblock click. atMs is on the audio timeline (see clockReading); omitted = now. */
+  woodblock(atMs?: number, accent = false): void {
+    const ctx = this.ctx;
+    if (!ctx || !this.unlocked || !this.soundOn() || ctx.state !== 'running') return;
+    this.safe(() => {
+      const t = Math.max(ctx.currentTime, atMs === undefined ? 0 : atMs / 1000);
+      const gain = ctx.createGain();
+      gain.connect(ctx.destination);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(accent ? 0.34 : 0.26, t + 0.004);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+      const o = ctx.createOscillator();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(accent ? 1100 : 880, t);
+      o.frequency.exponentialRampToValueAtTime(accent ? 700 : 560, t + 0.06);
+      o.connect(gain);
+      o.start(t);
+      o.stop(t + 0.09);
+    });
+  }
+
   /** Play an optional recorded file from public/ — only on tap, never automatically. */
   playFile(path: string, onPlayed?: () => void): void {
     if (!this.soundOn()) return;

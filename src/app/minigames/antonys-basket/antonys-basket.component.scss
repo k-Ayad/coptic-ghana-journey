@@ -1,0 +1,59 @@
+@use '../../../theme' as *;
+
+:host {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #f1e2bf;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+// Accuracy ring, verdict and counters sit just under the host's top bar.
+.hud {
+  position: absolute; top: 6px; left: 10px; right: 10px;
+  display: flex; align-items: center; gap: 10px; pointer-events: none;
+}
+.acc {
+  position: relative; width: 40px; height: 40px; flex: none; display: grid; place-items: center;
+  border-radius: 50%; background: rgba(255, 255, 255, 0.9);
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); fill: none; stroke-width: 4; }
+  .back { stroke: rgba($maroon, 0.18); }
+  .fill { stroke: $ghana-green; stroke-linecap: round; }
+  b { font-size: 11px; font-weight: 800; color: $maroon; }
+}
+.verdict {
+  flex: 1; margin: 0; min-height: 28px; display: flex; align-items: center; font-size: 18px; font-weight: 800; color: $ink-soft;
+  &[data-v='perfect'] { color: #8a6a00; }
+  &[data-v='good'] { color: $ghana-green; }
+  &[data-v='miss'] { color: $danger; }
+}
+.stat {
+  @include hud-pill;
+  margin: 0; font-weight: 700; color: $ink;
+  b { color: $maroon; font-weight: 800; }
+  &.hot { border-color: $gold; background: #fff6d6; }
+}
+
+.hint, .finale {
+  position: absolute; left: 20px; right: 20px; bottom: 14px; margin: 0; padding: 10px 14px; text-align: center;
+  border-radius: 14px; background: $ivory; border: 2px solid $gold; font-weight: 800; color: $maroon; pointer-events: none;
+}
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+// Landscape: the basket is on the left, the streak and row counter on the right.
+:host-context(.l) {
+  .hud { top: 6px; left: auto; right: 12px; width: 200px; flex-wrap: wrap; align-content: flex-start; row-gap: 10px; }
+  .verdict { flex-basis: calc(100% - 50px); font-size: 22px; }
+  .stat { flex: 1 1 40%; justify-content: center; height: 34px; }
+  .hint, .finale { left: auto; right: 12px; bottom: 14px; width: 200px; }
+}

@@ -5,6 +5,10 @@ import { MATTHEW } from '../src/app/minigames/matthews-table/matthew.config';
 import { hintFor, isLocked, shuffle, solved, starsFor as matthewStars, swap } from '../src/app/minigames/matthews-table/matthew.engine';
 import { RAVEN } from '../src/app/minigames/ravens-bread/ravens.config';
 import { Plot, actionFor, addBread, advancePlot, applyAction, cropFor, emptyPlot, spend, stageFor, starsFor as ravenStars } from '../src/app/minigames/ravens-bread/ravens.engine';
+import { HOSPITAL } from '../src/app/minigames/raise-the-hospital/hospital.config';
+import { cameraTarget, periodFor, resolveDrop, starsFor as hospStars, swingX } from '../src/app/minigames/raise-the-hospital/hospital.engine';
+import { BASKET } from '../src/app/minigames/antonys-basket/basket.config';
+import { BeatClock, Rhythm, autoOffset, beatTimes, judge, starsFor as basketStars } from '../src/app/minigames/antonys-basket/basket.engine';
 import { mulberry32 } from '../src/app/minigames/shared/rng';
 
 let failed = 0;
@@ -141,4 +145,86 @@ eq('M14 2000 shuffles: hint-following swaps always solve, never touch a locked c
 eq('M15 …in at most 7 moves', maxMoves <= 7, true);
 
 console.log(failed ? `\n${failed} FAILED` : '\nall passed');
+
+// ---- Raise the Hospital ---------------------------------------------------------
+const base = { cx: 180, w: 200 };
+const d1 = resolveDrop(base, { cx: 186, w: 200 }, 200);
+eq('H1 offset 6 is perfect: snaps aligned, width stays at the start width cap', [d1.kind, d1.block], ['perfect', { cx: 180, w: 200 }]);
+const d1b = resolveDrop({ cx: 180, w: 150 }, { cx: 180, w: 150 }, 200);
+eq('H2 perfect grows +8 (150 → 158)', d1b.block, { cx: 180, w: 158 });
+eq('H3 perfect never exceeds the start width', resolveDrop({ cx: 180, w: 196 }, { cx: 180, w: 196 }, 200).block?.w, 200);
+const d2 = resolveDrop(base, { cx: 207, w: 200 }, 200);
+eq('H4 offset 7 is an overlap: width = overlap (173), the overhang falls', [d2.kind, d2.block, d2.fallen], ['overlap', { cx: 193.5, w: 173 }, [{ cx: 293.5, w: 27 }]]);
+const d3 = resolveDrop(base, { cx: 100, w: 200 }, 200);
+eq('H5 left overhang: overlap = 120, kept centre 140', [d3.kind, d3.block], ['overlap', { cx: 140, w: 120 }]);
+eq('H6 overlap 23 is a miss; the whole block falls', [resolveDrop(base, { cx: 180 + 200 - 23, w: 200 }, 200).kind, resolveDrop(base, { cx: 180 + 200 - 23, w: 200 }, 200).fallen.length], ['miss', 1]);
+eq('H7 overlap exactly 24 is kept', resolveDrop(base, { cx: 180 + 200 - 24, w: 200 }, 200).kind, 'overlap');
+eq('H8 a miss keeps nothing (same floor retries with the previous width)', resolveDrop(base, { cx: 600, w: 200 }, 200).block, undefined);
+eq('H9 period 2.4 s, −0.15 s per floor, min 1.4 s', [periodFor(0), periodFor(1), periodFor(6), periodFor(20)].map((x) => +x.toFixed(2)), [2.4, 2.25, 1.5, 1.4]);
+eq('H10 assist: speed × 0.6 → period ÷ 0.6', +periodFor(0, true).toFixed(3), 4);
+eq('H11 swing starts at the left edge and crosses the centre at a quarter period', [swingX(0, 2, 200, 360), swingX(0.5, 2, 200, 360)], [100, 180]);
+eq('H12 stars: 5 perfect/0 miss → 3; 5 perfect/1 miss → 2; 2 → 2; 1 → 1', [hospStars(5, 0), hospStars(5, 1), hospStars(2, 3), hospStars(1, 0)], [3, 2, 2, 1]);
+eq('H13 camera: still while the top is below 55%, then keeps it at 55% of the height', [cameraTarget(500, 640), cameraTarget(300, 640)], [0, 52]);
+// Stack with a steady-handed player: widths never grow past the cap and every floor completes.
+{
+  let b = { cx: 180, w: 200 }, w = 200, floors = 0;
+  for (let i = 0; i < 7; i++) { const r = resolveDrop(b, { cx: b.cx + (i % 2 ? 9 : -9), w }, 200); if (r.block) { b = r.block; w = b.w; floors++; } }
+  eq('H14 7 slightly-off drops all land and the tower narrows by the offsets', [floors, b.w], [7, 200 - 9 * 7 + 0]);
+}
+eq('H15 8 floors, labels from the spec', [HOSPITAL.floors.length, HOSPITAL.floors[2], HOSPITAL.floors[7]], [8, 'Medical centre', 'Roof & cross']);
+
+// ---- Antony's Basket ----------------------------------------------------------------
+const bt = beatTimes();
+eq('A1 32 beats; row 1 spacing 60000/84', [bt.length, Math.round(bt[1] - bt[0])], [32, 714]);
+eq('A2 row spacings follow 84/92/100/108 BPM', [1, 9, 17, 25].map((k) => Math.round(bt[k + 1] - bt[k])), [714, 652, 600, 556].map((x, i) => (i === 0 ? 714 : x)));
+eq('A3 windows: 90 perfect, 91 good, 160 good, 161 miss, sign-free', [judge(90), judge(-91), judge(160), judge(-161)], ['perfect', 'good', 'good', 'miss']);
+eq('A4 auto-offset: avg of first 4 hits, only beyond ±40 ms', [autoOffset([50, 50, 50, 50]), autoOffset([-60, -40, -50, -50]), autoOffset([30, 40, 35, 38]), autoOffset([60, 60, 60])], [50, -50, 0, 0]);
+eq('A5 stars: 29/32 → 3, 23 → 2, 22 → 1', [basketStars(29), basketStars(23), basketStars(22)], [3, 2, 1]);
+{
+  const r = new Rhythm(0);
+  const t0 = bt[0];
+  eq('A6 a tap between beats (200 ms early) is ignored and costs nothing', [r.tap(t0 - 200), r.next, r.log.length], [undefined, 0, 0]);
+  eq('A7 a tap at +80 ms is Perfect', r.tap(t0 + 80)?.verdict, 'perfect');
+  eq('A8 a second tap for the same beat (extra tap) is ignored', [r.tap(t0 + 120), r.next], [undefined, 1]);
+  const m = r.tap(bt[2] + 20);
+  eq('A9 beat 1 never tapped: its window closes → Miss; beat 2 on time is still Perfect', [r.log[1]?.verdict, m?.beat, m?.verdict], ['miss', 2, 'perfect']);
+}
+{
+  // A device that registers every tap 80 ms late: after 4 hits the offset corrects it.
+  const r = new Rhythm(0);
+  for (let k = 0; k < 4; k++) r.tap(bt[k] + 80);
+  eq('A10 4 late hits (+80) set the auto-offset to +80', r.autoMs, 80);
+  const j = r.tap(bt[4] + 80);
+  eq('A11 afterwards the same +80 tap is a 0 ms Perfect', [j?.verdict, j?.delta], ['perfect', 0]);
+  const r2 = new Rhythm(0);
+  for (let k = 0; k < 4; k++) r2.tap(bt[k] + 30);
+  eq('A12 hits within ±40 ms leave the offset at 0', r2.autoMs, 0);
+  const r3 = new Rhythm(-50);
+  eq('A13 the global GAME_CONFIG offset shifts every beat', r3.effective(0), bt[0] - 50);
+  for (let k = 0; k < 32; k++) r.tap(bt[k] + 80);
+  eq('A14 32 beats judged → done; later taps ignored', [r.done, r.tap(bt[31] + 1000)], [true, undefined]);
+}
+{
+  const bad = new Rhythm(0);
+  bad.expire(bt[31] + 1000);
+  eq('A15 doing nothing for the whole song = 32 misses, one star, run still completes', [bad.log.length, bad.done, basketStars(bad.hits)], [32, true, 1]);
+}
+{
+  // Clock: audio when running, else performance.now; continuous on a switch; frozen on pause.
+  let ms = 1000, audio = true;
+  const clk = new BeatClock(() => ({ ms, audio }));
+  ms = 1500;
+  eq('A16 clock starts at 0 and follows the source', [clk.now(), clk.usingAudio], [500, true]);
+  clk.pause(); ms = 4000;
+  eq('A17 paused: time stands still', clk.now(), 500);
+  clk.resume(); ms = 4200;
+  eq('A18 resumed: continues from where it froze', clk.now(), 700);
+  audio = false; ms = 90000;
+  eq('A19 switching to performance.now keeps the timeline continuous', [clk.now(), clk.usingAudio], [700, false]);
+  ms = 90250;
+  eq('A20 …and then advances normally', clk.now(), 950);
+  eq('A21 sourceTime maps a game instant back to the source timeline (for scheduling clicks)', clk.sourceTime(1000), 90300);
+}
+eq('A22 a 100 ms-late tap on every beat becomes 0 ms after calibration', (() => { const r = new Rhythm(0); const out = bt.map((t) => r.tap(t + 100)?.verdict); return out.slice(4).every((v) => v === 'perfect') && r.hits === 32; })(), true);
+
 process.exit(failed ? 1 : 0);

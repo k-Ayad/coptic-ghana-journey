@@ -34,6 +34,23 @@ $font-display: 'Cinzel', Georgia, serif;
   &:focus-visible { outline: 3px solid $gold; outline-offset: 2px; }
 }
 
+// In-game HUD chip: 28px high, 13px/800, sits 6px under the host's top bar.
+@mixin hud-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 2px solid rgba($maroon, 0.3);
+  font-size: 13px;
+  font-weight: 800;
+  color: $maroon;
+  white-space: nowrap;
+  b { font-weight: 800; }
+}
+
 @mixin primary-btn {
   @include tap;
   display: flex;

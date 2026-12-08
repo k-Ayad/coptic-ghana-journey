@@ -35,6 +35,9 @@ export const GAME_CONFIG = {
   /** Cocoa pods hidden around the map (spec §9.4). */
   cocoaPodCount: 12,
 
+  /** Hidden global rhythm offset (ms, added to every beat time). Antony's Basket (spec §7.9). */
+  rhythmOffsetMs: 0,
+
   storage: {
     key: 'coptic-ghana-journey',
     version: 2,

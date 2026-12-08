@@ -74,7 +74,7 @@ kbd {
   background: #fff;
   border: 1px solid rgba($ink, 0.2);
   border-bottom-width: 2px;
-  font: 800 11px/1.7 inherit;
+  font-family: inherit; font-weight: 800; font-size: 11px; line-height: 1.7;
   color: $ink;
 }
 

@@ -18,7 +18,7 @@
 // Verse bar: sits in the sky band, under the host's top bar.
 .verse {
   position: absolute;
-  top: 6px; left: 8px; right: 8px;
+  top: 6px; left: 10px; right: 10px;
   list-style: none;
   display: flex; flex-wrap: wrap; justify-content: center; gap: 4px;
   pointer-events: none;
@@ -44,7 +44,7 @@
 @keyframes pop { from { transform: scale(0.85); opacity: 0; } }
 
 :host-context(.l) {
-  .verse { gap: 3px; li { padding: 3px 7px; font-size: 12px; } }
+  .verse { gap: 3px; li { padding: 3px 7px; font-size: 13px; } }
   .done { left: 60px; right: 60px; top: 30%; .v { font-size: 20px; } }
 }
 

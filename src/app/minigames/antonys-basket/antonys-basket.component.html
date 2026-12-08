@@ -1,0 +1,23 @@
+<canvas #cv class="scene" aria-hidden="true"></canvas>
+
+<div class="hud">
+  <div class="acc" role="img" [attr.aria-label]="'Accuracy ' + (pct()) + ' percent'">
+    <svg viewBox="0 0 36 36" aria-hidden="true">
+      <circle class="back" cx="18" cy="18" r="15" />
+      <circle class="fill" cx="18" cy="18" r="15" [attr.stroke-dasharray]="ringDash()" />
+    </svg>
+    <b>{{ pct() }}%</b>
+  </div>
+  <p class="verdict" [attr.data-v]="verdict()" aria-hidden="true">{{ verdictText() }}</p>
+  <p class="stat row">Row <b>{{ row() + 1 }} / 4</b></p>
+  <p class="stat streak" [class.hot]="streak() >= 8">Streak <b>{{ streak() }}</b></p>
+</div>
+
+<p class="sr-only" role="status">{{ judged() }} of {{ beats }} beats woven, {{ hits() }} on the beat.</p>
+
+@if (phase() === 'play' && judged() === 0) {
+  <p class="hint" aria-hidden="true">Tap in time as the strand passes each spoke</p>
+}
+@if (phase() !== 'play') {
+  <p class="finale" role="status">The basket is filled with gifts for the school!</p>
+}
