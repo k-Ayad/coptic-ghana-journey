@@ -72,6 +72,18 @@ h2 { font-family: $font-display; font-weight: 700; font-size: 23px; line-height:
 .actions { display: grid; gap: 8px; margin-top: 4px; }
 .play { @include primary-btn; min-height: 52px; font-size: 16px; padding: 0 16px; text-align: center; }
 .meet { @include secondary-btn; min-height: 46px; }
+.watch {
+  @include tap;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: $maroon;
+  font-size: 14.5px;
+  font-weight: 800;
+  svg { width: 18px; height: 18px; fill: $maroon; }
+}
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
 @keyframes card-up { from { transform: translateY(40px); opacity: 0; } }

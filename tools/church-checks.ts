@@ -3,6 +3,7 @@ import { CHURCHES } from '../src/app/core/data/churches.data';
 import { GAME_CONFIG } from '../src/app/core/config/game.config';
 import { churchAnchor } from '../src/app/core/geo/church-anchor';
 import { PX_PER_DEGREE, project } from '../src/app/core/geo/projection';
+import { YOUTUBE_ID_RE, videoOf, formatDuration } from '../src/app/core/models/church-video';
 import { isWalkable } from '../src/app/core/geo/walkable';
 
 const MIN_GAP = 100;
@@ -47,6 +48,16 @@ CHURCHES.forEach((c, i) => {
   if (d < 400) console.log(`${c.shortName.padEnd(15)} ${d.toFixed(1)} px${d < MIN_SPAWN ? '  <-- UNDER 120' : ''}`);
   if (d < MIN_SPAWN) fail(`${c.id} is ${d.toFixed(1)} px from spawn`);
 });
+
+console.log('\n== Videos ==');
+CHURCHES.forEach((c) => {
+  if (!c.video) return;
+  const ok = YOUTUBE_ID_RE.test(c.video.youtubeId) && videoOf(c) !== null;
+  console.log(`${ok ? 'ok  ' : 'BAD '} ${c.id.padEnd(26)} ${c.video.youtubeId}`);
+  if (!ok) fail(`${c.id} video.youtubeId "${c.video.youtubeId}" is not 11 chars of [A-Za-z0-9_-]`);
+});
+if (videoOf({ id: 'x', video: { youtubeId: 'bad', title: 't' } }) !== null) fail('videoOf accepted an invalid id');
+if (formatDuration(53) !== '0:53' || formatDuration(125) !== '2:05' || formatDuration(undefined) !== '') fail('formatDuration wrong');
 
 // Suggest minimal nudges (only when run with --suggest).
 if (process.argv.includes('--suggest')) {

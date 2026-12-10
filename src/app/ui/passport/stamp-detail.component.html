@@ -43,6 +43,11 @@
         <div class="d-actions">
           <button class="primary" type="button" (click)="game.openGames(d.church.id)">{{ d.stamp ? 'Play again' : 'Play' }}</button>
           <button class="secondary" type="button" (click)="game.setDestination(d.church.id)">Show on map</button>
+          @if (d.hasVideo) {
+            <button class="secondary" type="button" (click)="game.openVideo(d.church.id)">
+              <svg class="vi" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5.5 11 6.5-11 6.5Z" /></svg>Watch video
+            </button>
+          }
           @if (d.canTravel) { <button class="secondary" type="button" (click)="game.fastTravel(d.church.id)">Travel here <small>by tro-tro</small></button> }
         </div>
       </div>

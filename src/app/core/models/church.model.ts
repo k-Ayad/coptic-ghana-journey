@@ -63,6 +63,15 @@ export interface ChurchGame {
   controls: string;
 }
 
+/** A YouTube Short for the church. See docs/HANDOVER.md "Adding a video". */
+export interface ChurchVideo {
+  /** 11-char YouTube id; validated by YOUTUBE_ID_RE before use. */
+  youtubeId: string;
+  title: string;
+  /** Omit when unknown: the duration pill and "· m:ss" are hidden. */
+  durationSec?: number;
+}
+
 export interface Church {
   /** kebab-case, unique, stable (saves store it). */
   id: string;
@@ -98,4 +107,6 @@ export interface Church {
   game: ChurchGame;
   /** e.g. 'images/st-mark.jpg' (file in public/); render only if set. */
   photo?: string;
+  /** YouTube Short; read it only through videoOf(). */
+  video?: ChurchVideo;
 }

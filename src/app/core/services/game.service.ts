@@ -7,7 +7,8 @@ import { Milestone, MILESTONES, MilestoneRewardKind } from '../data/milestones.d
 import { churchAnchor } from '../geo/church-anchor';
 import { findWalkable } from '../geo/spiral';
 import { Point, project } from '../geo/projection';
-import { Church } from '../models/church.model';
+import { Church, ChurchVideo } from '../models/church.model';
+import { videoOf } from '../models/church-video';
 import { nextChurch } from '../models/church-progress';
 import { AudioService } from './audio.service';
 import { DialogService } from './dialog.service';
@@ -19,6 +20,7 @@ export type Screen = 'menu' | 'playing';
 /** Everything that can sit on top of the map, topmost first (spec §10.4). */
 type LayerId =
   | 'dialog'
+  | 'video'
   | 'milestone'
   | 'factCard'
   | 'games'
@@ -88,6 +90,8 @@ export class GameService {
   readonly toast = signal<ToastState | null>(null);
   readonly legendOpen = signal(false);
   readonly factCardId = signal<string | null>(null);
+  /** Church whose video viewer is open (the video is read through videoFor()). */
+  readonly videoChurchId = signal<string | null>(null);
   /** Fast travel in progress: movement is locked and the companion is hidden. */
   readonly travel = signal<TravelState | null>(null);
   /** The ending is showing (Phase 8 sets this): the companion hides. */
@@ -109,6 +113,7 @@ export class GameService {
   readonly nearbyChurch = computed(() => this.findChurch(this.nearbyChurchId()));
   readonly openChurch = computed(() => this.findChurch(this.openChurchId()));
   readonly arrivalChurch = computed(() => this.findChurch(this.arrivalChurchId()));
+  readonly videoChurch = computed(() => this.findChurch(this.videoChurchId()));
   readonly gamesChurch = computed(() => this.findChurch(this.gamesSheetChurchId()));
   readonly destinationId = computed(() => this.save.data().destination);
 
@@ -123,6 +128,7 @@ export class GameService {
   private readonly layers = computed<LayerId[]>(() => {
     const l: LayerId[] = [];
     if (this.dialog.current() !== null) l.push('dialog');
+    if (this.videoChurchId() !== null) l.push('video');
     if (this.milestoneQueue().length > 0) l.push('milestone');
     if (this.factCardId() !== null) l.push('factCard');
     if (this.gamesSheetChurchId() !== null) l.push('games');
@@ -256,6 +262,24 @@ export class GameService {
 
   closeChurchPanel(): void {
     this.openChurchId.set(null);
+  }
+
+  /** The church's validated video, or null. An invalid id is logged in dev only. */
+  videoFor(church: Church | null | undefined): ChurchVideo | null {
+    return videoOf(church, (id) => {
+      if (isDevMode()) console.warn(`[video] ${id}: invalid youtubeId, treated as no video`);
+    });
+  }
+
+  /** Opens the video viewer for a church that has a valid video. Never autoplays. */
+  openVideo(churchId: string): void {
+    if (!this.videoFor(this.findChurch(churchId))) return;
+    this.input.clear();
+    this.videoChurchId.set(churchId);
+  }
+
+  closeVideo(): void {
+    this.videoChurchId.set(null);
   }
 
   /** Every "Play" button opens the mini-game host for that church. */
@@ -471,6 +495,7 @@ export class GameService {
 
   private closeAll(): void {
     this.milestoneQueue.set([]);
+    this.videoChurchId.set(null);
     this.gamesSheetChurchId.set(null);
     this.passportDetailId.set(null);
     this.passportOpen.set(false);
@@ -503,6 +528,7 @@ export class GameService {
     const top = this.layers()[0];
     switch (top) {
       case 'dialog': this.dialog.close(false); break;
+      case 'video': this.closeVideo(); break;
       case 'milestone': this.dismissMilestone(); break;
       case 'factCard': this.closeFactCard(); break;
       case 'games': if (this.hostBack) this.hostBack(); else this.closeGames(); break;

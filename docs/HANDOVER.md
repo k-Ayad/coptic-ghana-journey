@@ -23,7 +23,7 @@ npm run check:save | check:churches | check:oware | check:engines | check:world 
 
 The `check:*` scripts run through `tools/run-ts.mjs`, which bundles a TS file with esbuild and runs it in Node. Add a check by appending to the relevant `tools/*-checks.ts`. Each ends with "all passed" or exits 1.
 
-Bundle budget (production): initial about 340 kB raw / 85 kB transfer. Each mini-game is a lazy chunk and must stay ≤ 60 kB raw (currently 16–45 kB).
+Bundle budget (production): initial about 344 kB raw / 86 kB transfer (the video feature added about 4.4 kB raw; the viewer and the lite embed are lazy chunks of about 7 kB and 3.5 kB). Each mini-game is a lazy chunk and must stay ≤ 60 kB raw (currently 16–45 kB).
 
 ## 3. Folder map (`src/app`)
 
@@ -47,7 +47,7 @@ minigames/
   minigame.types.ts          MiniGame contract
   <nine game folders>
 ui/
-  hud, start-menu, pause-menu, arrival-card, church-panel, passport (+stamp-detail),
+  video (youtube-lite, video-viewer), hud, start-menu, pause-menu, arrival-card, church-panel, passport (+stamp-detail),
   stamp-screen, stamp-art, milestone-modal, legend, fact-card, travel-scene, confirm-dialog, shared (sheet-focus directive)
 app.component.ts             root: world + HUD/menu + every overlay (several are @defer-red)
 _theme.scss                  design tokens + mixins (sheet, primary-btn, secondary-btn, tap, hud-pill)
@@ -79,7 +79,7 @@ Each church has these fields. `services` drives the clinic and school badges and
 - Text: `arrivalLine`, `about`, `saintLesson`, `ghanaLink`.
 - Content: `word`, `adinkra`, `stamp`.
 - Game: `game`.
-- Optional: `photo`.
+- Optional: `photo`, `video` (see "Church videos" below).
 
 **Rule:** a church's world point is `churchAnchor(church)` and nothing else. Never call `project(church.position)` directly, because the nudge is applied only in `church-anchor.ts`. `mapNudge` exists only to separate the two Tema churches. To change the real location, edit `position`.
 
@@ -121,7 +121,7 @@ Unlock by stamp count. `GameService.rewards()` is the set of unlocked reward kin
 ## 5. Services
 
 - **GameService** (`core/services/game.service.ts`) holds session state and actions. It is the single place that knows what is open.
-  - All overlays are signals: `arrivalChurchId`, `openChurchId`, `passportOpen`, `passportDetailId`, `gamesSheetChurchId`, `legendOpen`, `factCardId`, `milestoneQueue`, `pauseOpen`, `overview`, `overviewPopover`, `travel`, `endingActive`.
+  - All overlays are signals: `arrivalChurchId`, `openChurchId`, `passportOpen`, `passportDetailId`, `gamesSheetChurchId`, `legendOpen`, `factCardId`, `milestoneQueue`, `videoChurchId`, `pauseOpen`, `overview`, `overviewPopover`, `travel`, `endingActive`.
   - The `layers` computed lists them topmost-first. It drives Esc/Back (`closeTopmost`) and browser-history entries (one `pushState` per layer, one `popstate` handler).
   - `movementLocked` = not playing, or any layer open, or travelling.
   - **To add an overlay:** add a LayerId, push it in `layers`, handle it in `closeTopmost`, and reset it in `closeAll`.
@@ -163,7 +163,32 @@ Unlock by stamp count. `GameService.rewards()` is the set of unlocked reward kin
 - **Arrival card → church panel → host.** The arrival card auto-opens once per church and the Visit button reopens it. "Meet the church" opens the panel (About / Mini-game / Video tabs). "Play" opens the mini-game host.
 - **Passport** (`ui/passport`) has 4 tabs: Stamps, Journey, Discovered, Words. The stamp detail sheet has Play again, Show on map and Travel here. It is a deferred chunk.
 - **Legend, fact card and travel scene** are deferred components that load when their signal turns true. The travel scene runs the 1.6 s timeline with timers: fade in 300 ms, drive 900 ms, teleport, fade out 400 ms. Under reduced motion it is a fade only.
-- All sheets use `SheetFocusDirective` for focus handling. Sheet z-indexes: arrival 20, passport 30, stamp detail 35, fact card 36, host 40, milestone 45, confirm 50, travel 60.
+- All sheets use `SheetFocusDirective` for focus handling. Sheet z-indexes: arrival 20, passport 30, stamp detail 35, fact card 36, host 40, milestone 45, **video viewer 48**, confirm 50, travel 60.
+
+### Church videos (YouTube Shorts)
+
+Five churches have a video (Mark, George, Moses, Mathew, Mary). The other four show "Coming soon" in the Video tab and have no video buttons anywhere.
+
+**Adding a video is one data entry** in `core/data/churches.data.ts`:
+
+```ts
+video: { youtubeId: 'a_7FGl3c8uI', title: 'St. Mark Church in Ghana', durationSec: 53 },
+```
+
+`durationSec` is optional: without it the duration pill and the "· m:ss" are hidden. The id must match `/^[A-Za-z0-9_-]{11}$/`; `npm run check:churches` fails otherwise, and at runtime an invalid id makes the church behave as if it had no video (a console warning in dev only). Always read a video through `videoOf()` / `game.videoFor(church)` (`core/models/church-video.ts`), never `church.video` directly.
+
+How it works:
+- Entry points: Church panel → Video tab (`app-youtube-lite`), Arrival card ("Watch the video · m:ss") and Passport stamp detail ("Watch video"). All call `game.openVideo(churchId)`. Nothing autoplays and nothing from YouTube loads until the player taps (the thumbnail `i.ytimg.com/vi/{id}/hqdefault.jpg` is loaded only when the Video tab is shown).
+- `app-video-viewer` is a `@defer`red overlay at z-index 48, layer `video` (topmost under `dialog` in `GameService.layers`): Esc, browser/Android Back and a backdrop tap all close it, and the map stays movement-locked.
+- The iframe is built in the DOM by one helper (`mountFrame`) from the validated id: `https://www.youtube-nocookie.com/embed/{id}?autoplay=1&playsinline=1&rel=0`, with `referrerpolicy="strict-origin-when-cross-origin"` (without a referrer YouTube refuses the embed). It is NOT bound with `[src]` on purpose: injecting `DomSanitizer` pulled about 7 kB into the main bundle. The iframe exists only while the viewer is open, so closing stops playback.
+- Fallback ("The video can't load here." with Open in YouTube and Retry) appears when `navigator.onLine` is false, on the `offline` event while loading, or if `load` has not fired after 10 s.
+- Audio: opening calls `AudioService.suspendForVideo()`, which sets a hold that the visibility handler and `unlock()` respect. Sound resumes **only** from the viewer's close path (`resumeAfterVideo()`, and only if sound is on). Window `blur` (focus moving into the iframe) only clears `InputService` and never touches audio or closes the viewer.
+- Expected iframe behaviour, not bugs: once focus is inside the YouTube iframe, Esc does not reach the page (use the Close button, backdrop or Back). Focus is on Close when the viewer opens, so Esc works until the player taps the video. YouTube's own fullscreen button works through `allowfullscreen`.
+
+**YouTube settings that must stay on** (YouTube Studio):
+- Visibility: **Unlisted or Public**. Not Private: private videos cannot be embedded.
+- "Allow embedding" is ON (video → Details → Show more → License).
+- Shorts that use some licensed music can be blocked from playing on other sites. If a video shows "Video unavailable" in the game, change its audio or re-upload it, then update `youtubeId`.
 
 ## 7. Mini-games
 
@@ -276,4 +301,5 @@ Left:
 6. Keep markers, pods and badges inside `.scaled`, and hide map extras under `.is-far`.
 7. Lazy-load big UI with `@defer`. Check `ng build` output sizes after changes.
 8. Do not publish dev-only helpers: gate them with `isDevMode()`.
-9. Commits are made by the user. If asked to commit, end the message with "Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>".
+9. Do not inject `DomSanitizer` into eagerly loaded code: it grows the main bundle by about 7 kB.
+10. Commits are made by the user. If asked to commit, end the message with "Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>".

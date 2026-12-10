@@ -5,6 +5,7 @@ import { ArrivalCardComponent } from './ui/arrival-card/arrival-card.component';
 import { MinigameHostComponent } from './minigames/host/minigame-host.component';
 import { FactCardComponent } from './ui/fact-card/fact-card.component';
 import { LegendComponent } from './ui/legend/legend.component';
+import { VideoViewerComponent } from './ui/video/video-viewer.component';
 import { TravelSceneComponent } from './ui/travel-scene/travel-scene.component';
 import { MilestoneModalComponent } from './ui/milestone-modal/milestone-modal.component';
 import { PassportComponent } from './ui/passport/passport.component';
@@ -28,6 +29,7 @@ import { StartMenuComponent } from './ui/start-menu/start-menu.component';
     FactCardComponent,
     LegendComponent,
     TravelSceneComponent,
+    VideoViewerComponent,
     PauseMenuComponent,
     ConfirmDialogComponent,
   ],
@@ -52,6 +54,9 @@ import { StartMenuComponent } from './ui/start-menu/start-menu.component';
     }
     @defer (when game.milestoneQueue().length > 0; prefetch on idle) {
       <app-milestone-modal />
+    }
+    @defer (when game.videoChurchId() !== null; prefetch on idle) {
+      <app-video-viewer />
     }
     @defer (when game.factCardId() !== null; prefetch on idle) {
       <app-fact-card />

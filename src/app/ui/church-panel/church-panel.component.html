@@ -83,12 +83,25 @@
             </div>
           }
           @case ('video') {
+            @if (video(); as v) {
+              <div class="vid">
+                @defer {
+                  <app-youtube-lite [church]="c" />
+                } @placeholder {
+                  <div class="lite-ph"></div>
+                }
+                <h3>{{ v.title }}</h3>
+                @if (videoTime()) { <p class="dur">{{ videoTime() }}</p> }
+                <p class="note">Opens a YouTube video. Uses mobile data.</p>
+              </div>
+            } @else {
             <div class="soon">
               <svg class="soon-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" /><path d="m10 9.5 5 2.5-5 2.5Z" /></svg>
               <h3>Video tour</h3>
               <p>A short video about this church will play here.</p>
               <span class="badge">Coming soon</span>
             </div>
+            }
           }
         }
       </div>

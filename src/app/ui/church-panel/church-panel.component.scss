@@ -121,6 +121,22 @@
   }
 }
 
+.vid {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  text-align: center;
+  app-youtube-lite, .lite-ph { width: min(100%, 280px); margin-bottom: 8px; }
+  .lite-ph { aspect-ratio: 9 / 16; border-radius: 16px; background: #4a121c; }
+  h3 { color: $maroon; font-size: 16px; }
+  .dur { color: $ink-soft; font-weight: 800; font-size: 14px; }
+  .note { color: #6e5f52; font-size: 13px; line-height: 1.4; }
+}
+// Short landscape phones: keep the 9:16 box from outgrowing the side panel.
+@media (orientation: landscape) and (max-height: 500px) {
+  .vid app-youtube-lite { width: min(100%, 200px); }
+}
+
 .foot {
   flex: none;
   padding: 12px 18px 16px;

@@ -13,6 +13,8 @@ export class AudioService {
   private readonly save = inject(SaveService);
   private ctx: AudioContext | null = null;
   private unlocked = false;
+  /** Held while the video viewer is open: nothing else may resume the context. */
+  private videoHold = false;
 
   readonly soundOn = computed(() => this.save.data().settings.sound);
 
@@ -23,8 +25,20 @@ export class AudioService {
     document.addEventListener('visibilitychange', () => {
       if (!this.ctx) return;
       if (document.visibilityState === 'hidden') this.safe(() => this.ctx?.suspend());
-      else if (this.soundOn()) this.safe(() => this.ctx?.resume());
+      else if (this.soundOn() && !this.videoHold) this.safe(() => this.ctx?.resume());
     });
+  }
+
+  /** Video viewer opened: silence game sound. Resume only via resumeAfterVideo(). */
+  suspendForVideo(): void {
+    this.videoHold = true;
+    this.safe(() => this.ctx?.suspend());
+  }
+
+  /** Video viewer closed (its close path only): resume if sound is on. */
+  resumeAfterVideo(): void {
+    this.videoHold = false;
+    if (this.soundOn() && document.visibilityState === 'visible') this.safe(() => this.ctx?.resume());
   }
 
   /** Create / resume the context. Must run inside a user gesture. */
@@ -35,7 +49,7 @@ export class AudioService {
         if (!Ctor) return;
         this.ctx = new Ctor();
       }
-      if (this.ctx.state === 'suspended') void this.ctx.resume().catch(() => undefined);
+      if (this.ctx.state === 'suspended' && !this.videoHold) void this.ctx.resume().catch(() => undefined);
       this.unlocked = true;
     });
   }

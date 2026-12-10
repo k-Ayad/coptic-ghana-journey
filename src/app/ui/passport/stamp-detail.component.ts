@@ -28,6 +28,7 @@ export class StampDetailComponent {
       church,
       stamp: data.stamps[church.id],
       visited: data.visited.includes(church.id),
+      hasVideo: this.game.videoFor(church) !== null,
       canTravel: this.save.unlockedMilestones().some((m) => m.id === 'exploration') && !!data.stamps[church.id],
     };
   });

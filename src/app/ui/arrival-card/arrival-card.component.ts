@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { AudioService } from '../../core/services/audio.service';
 import { GameService } from '../../core/services/game.service';
+import { formatDuration } from '../../core/models/church-video';
 import { SaveService } from '../../core/services/save.service';
 import { SheetFocusDirective } from '../shared/sheet-focus.directive';
 
@@ -24,5 +25,7 @@ export class ArrivalCardComponent {
     const c = this.church();
     return c ? this.save.data().stamps[c.id]?.bestStars ?? 0 : 0;
   });
+  protected readonly video = computed(() => this.game.videoFor(this.church()));
+  protected readonly videoTime = computed(() => formatDuration(this.video()?.durationSec));
   protected readonly bestText = computed(() => '★'.repeat(this.best()) + '☆'.repeat(3 - this.best()));
 }

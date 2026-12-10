@@ -31,6 +31,12 @@
         }
       </button>
       <button class="meet" type="button" (click)="game.openChurchPanel(c.id)">Meet the church</button>
+      @if (video()) {
+        <button class="watch" type="button" (click)="game.openVideo(c.id)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5.5 11 6.5-11 6.5Z" /></svg>
+          Watch the video{{ videoTime() ? ' · ' + videoTime() : '' }}
+        </button>
+      }
     </div>
   </section>
 }

@@ -9,6 +9,8 @@ import {
   viewChild,
 } from '@angular/core';
 import { GameService } from '../../core/services/game.service';
+import { YoutubeLiteComponent } from '../video/youtube-lite.component';
+import { formatDuration } from '../../core/models/church-video';
 import { SaveService } from '../../core/services/save.service';
 
 type Tab = 'about' | 'game' | 'video';
@@ -16,6 +18,7 @@ type Tab = 'about' | 'game' | 'video';
 /** What the player sees when visiting a church. Tabs appear only if the church has that content. */
 @Component({
   selector: 'app-church-panel',
+  imports: [YoutubeLiteComponent],
   templateUrl: './church-panel.component.html',
   styleUrl: './church-panel.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -32,6 +35,9 @@ export class ChurchPanelComponent {
   });
   protected readonly bestText = computed(() => '★'.repeat(this.best()) + '☆'.repeat(3 - this.best()));
   private readonly closeBtn = viewChild<ElementRef<HTMLButtonElement>>('closeBtn');
+
+  protected readonly video = computed(() => this.game.videoFor(this.church()));
+  protected readonly videoTime = computed(() => formatDuration(this.video()?.durationSec));
 
   protected readonly tabs = computed(() => {
     const c = this.church();

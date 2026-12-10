@@ -12,6 +12,7 @@ import { Church } from '../models/church.model';
 export const CHURCHES: Church[] = [
   {
     id: 'st-mark-achimota',
+    video: { youtubeId: 'a_7FGl3c8uI', title: 'St. Mark Church in Ghana', durationSec: 53 },
     order: 1,
     name: 'St. Mark Coptic Orthodox Church',
     shortName: 'St. Mark',
@@ -72,6 +73,7 @@ export const CHURCHES: Church[] = [
   },
   {
     id: 'st-george-hobor-asalaja',
+    video: { youtubeId: 'BzfEPy7X9AU', title: 'St. George Church in Ghana', durationSec: 55 },
     order: 2,
     name: 'St. George Coptic Orthodox Church',
     shortName: 'St. George',
@@ -237,6 +239,7 @@ export const CHURCHES: Church[] = [
   },
   {
     id: 'st-moses-battor',
+    video: { youtubeId: 'N6OpZyZ1V1I', title: 'St. Moses Church in Ghana', durationSec: 52 },
     order: 5,
     name: 'St. Moses Coptic Orthodox Church',
     shortName: 'St. Moses',
@@ -354,6 +357,7 @@ export const CHURCHES: Church[] = [
   },
   {
     id: 'st-mathew-tema',
+    video: { youtubeId: '2DNWWOA6p0Y', title: 'St. Mathew Church in Ghana' },
     order: 7,
     name: 'St. Mathew Coptic Orthodox Church',
     shortName: 'St. Mathew',
@@ -416,6 +420,7 @@ export const CHURCHES: Church[] = [
   },
   {
     id: 'st-mary-abeka',
+    video: { youtubeId: 'qZFbxmmPnY4', title: 'St. Mary Church in Ghana' },
     order: 8,
     name: 'St. Mary Coptic Orthodox Church',
     shortName: 'St. Mary',
